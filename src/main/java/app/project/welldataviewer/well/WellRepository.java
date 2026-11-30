@@ -1,4 +1,4 @@
-package skibidi.rizz.welldataviewer.well;
+package app.project.welldataviewer.well;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 

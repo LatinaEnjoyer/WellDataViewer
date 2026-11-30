@@ -1,4 +1,4 @@
-package skibidi.rizz.welldataviewer.well;
+package app.project.welldataviewer.well;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

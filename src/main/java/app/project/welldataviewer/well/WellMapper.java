@@ -1,4 +1,4 @@
-package skibidi.rizz.welldataviewer.well;
+package app.project.welldataviewer.well;
 
 class WellMapper {
     static WellResponse toResponse(WellRequest wellRequest) {
