@@ -1,0 +1,91 @@
+# CD: when something is merged to main, build the Docker image,
+# push it to GitHub Container Registry (GHCR) and deploy it to the Azure VM.
+name: CD
+
+on:
+  push:
+    branches: [main]
+
+# Least privilege: read the code, write the image to GHCR - nothing else.
+permissions:
+  contents: read
+  packages: write
+
+# Only one deploy at a time; a newer merge waits for the running one.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/latinaenjoyer/welldataviewer   # GHCR requires lowercase
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push the image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          push: true
+          # latest = newest version, commit SHA = exact version (used for rollback)
+          tags: |
+            ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:${{ github.sha }}
+          # Reuse Docker layers between runs (dependencies are not downloaded every time)
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code (for compose.prod.yaml)
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      # Plain ssh instead of a third-party SSH action: one less dependency to trust.
+      - name: Set up SSH key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.VM_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "${{ secrets.VM_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Copy compose file to the VM
+        run: |
+          scp -i ~/.ssh/deploy_key compose.prod.yaml \
+            "${{ secrets.VM_USER }}@${{ secrets.VM_HOST }}:~/welldata/compose.prod.yaml"
+
+      - name: Pull the new image and restart the app
+        run: |
+          ssh -i ~/.ssh/deploy_key "${{ secrets.VM_USER }}@${{ secrets.VM_HOST }}" "
+            cd ~/welldata &&
+            export IMAGE_TAG=${{ github.sha }} &&
+            docker compose -f compose.prod.yaml pull app &&
+            docker compose -f compose.prod.yaml up -d &&
+            docker image prune -f
+          "
+
+      # Fails the workflow if the app does not answer within ~2.5 minutes.
+      - name: Smoke test
+        run: |
+          for i in $(seq 1 30); do
+            if curl -s -o /dev/null "http://${{ secrets.VM_HOST }}/"; then
+              echo "App is responding"; exit 0
+            fi
+            sleep 5
+          done
+          echo "App did not respond after deploy"; exit 1
