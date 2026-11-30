@@ -1,0 +1,41 @@
+services:
+  db:
+    image: mysql:8.4
+    container_name: welldata-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    ports:
+      - "3307:3306"          # host:container - 3307 so it doesn't clash with a local MySQL
+    volumes:
+      - db-data:/var/lib/mysql   # keeps the data when the container is removed
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .                 # uses the Dockerfile in this folder
+    container_name: welldata-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy   # wait until MySQL actually answers, not just "started"
+    environment:
+      # "db" is the service name above - containers find each other by service name
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/${DB_NAME}
+      SPRING_DATASOURCE_USERNAME: ${DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      # LAS files can be large - raise Spring's default 1 MB upload limit
+      SPRING_SERVLET_MULTIPART_MAX_FILE_SIZE: 50MB
+      SPRING_SERVLET_MULTIPART_MAX_REQUEST_SIZE: 50MB
+    ports:
+      - "8080:8080"
+
+volumes:
+  db-data:
