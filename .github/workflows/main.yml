@@ -1,0 +1,32 @@
+# CI: build the project and run all tests (unit + integration)
+# on every push and pull request to main and dev.
+# Tests use an in-memory H2 database (src/test/resources/application.properties),
+# so no MySQL is needed here.
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v5
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven          # reuses downloaded dependencies between runs
+
+      - name: Make the Maven wrapper executable
+        run: chmod +x mvnw      # needed if the repo was committed from Windows
+
+      - name: Build and run all tests
+        run: ./mvnw -B verify   # -B = batch mode, cleaner logs
