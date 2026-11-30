@@ -1,4 +1,4 @@
-package skibidi.rizz.welldataviewer;
+package app.project.welldataviewer;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
