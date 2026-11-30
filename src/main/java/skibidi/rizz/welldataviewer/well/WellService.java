@@ -3,6 +3,9 @@ package skibidi.rizz.welldataviewer.well;
 import org.springframework.stereotype.Service;
 
 @Service
-public class WellService {
+class WellService {
 
+    WellResponse create(WellRequest wellRequest) {
+        return wellRequest;
+    }
 }
