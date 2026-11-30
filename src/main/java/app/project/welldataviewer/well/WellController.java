@@ -15,7 +15,7 @@ class WellController {
     }
 
     @PostMapping("/create")
-    @ResponseStatus(HttpStatus.ACCEPTED)
+    @ResponseStatus(HttpStatus.CREATED)
     WellResponse createWell(@RequestBody @Valid WellRequest wellWellWell) {
         return wellService.create(wellWellWell);
     }
