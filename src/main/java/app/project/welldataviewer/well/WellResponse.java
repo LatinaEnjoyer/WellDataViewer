@@ -1,12 +1,12 @@
 package app.project.welldataviewer.well;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 
 record WellResponse(
         Long id,
         String name,
         String uwi,
-        LocalDateTime createdAt,
+        LocalDate createdAt,
         String country,
         String location
 ) {
