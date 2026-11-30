@@ -14,6 +14,7 @@ class WellService {
     }
 
     WellResponse create(WellRequest wellRequest) {
+        // throws DataIntegrityViolationException if name is not unique.
         Well newWell = new Well(
                 wellRequest.name(),
                 wellRequest.uwi(),
