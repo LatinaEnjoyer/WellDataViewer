@@ -6,6 +6,6 @@ import org.springframework.stereotype.Service;
 class WellService {
 
     WellResponse create(WellRequest wellRequest) {
-        return wellRequest;
+        return WellMapper.toResponse(wellRequest);
     }
 }
