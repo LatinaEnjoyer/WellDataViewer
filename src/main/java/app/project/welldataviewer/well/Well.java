@@ -2,7 +2,7 @@ package app.project.welldataviewer.well;
 
 import jakarta.persistence.*;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 
 @Entity
 class Well {
@@ -15,14 +15,14 @@ class Well {
     String name;
     String uwi;
 
-    LocalDateTime createdAt;
+    LocalDate createdAt;
     String country;
     String location;
 
     // empty constructor for JPA
     public Well() {}
 
-    Well(String name, String uwi, LocalDateTime createdAt, String country, String location) {
+    Well(String name, String uwi, LocalDate createdAt, String country, String location) {
         this.name = name;
         this.uwi = uwi;
         this.createdAt = createdAt;
