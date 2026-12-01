@@ -17,7 +17,7 @@ public class ZoneService {
     public Zone addZone(Long wellId, String name, double topDepth, double bottomDepth) {
         if (topDepth >= bottomDepth) {
             throw new IllegalArgumentException(
-                    "Top (" + topDepth + ") skal være mindre end bund (" + bottomDepth + ")");
+                    "Top (" + topDepth + ") must be less than bottom (" + bottomDepth + ")");
         }
         return zoneRepository.save(new Zone(name, topDepth, bottomDepth, wellId));
     }
