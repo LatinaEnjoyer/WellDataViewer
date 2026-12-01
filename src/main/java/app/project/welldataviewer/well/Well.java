@@ -22,5 +22,6 @@ class Well {
     Well(String name, LocalDate createdAt) {
         this.name = name;
         this.createdAt = createdAt;
+
     }
 }
