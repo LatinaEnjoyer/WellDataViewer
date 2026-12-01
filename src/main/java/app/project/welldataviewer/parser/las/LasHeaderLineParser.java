@@ -1,8 +1,10 @@
-package app.project.welldataviewer.parser;
+package app.project.welldataviewer.parser.las;
 
-public class LasHeaderLineParser {
+import app.project.welldataviewer.parser.HeaderItem;
 
-    public HeaderItem parse(String line, int lineNumber){
+class LasHeaderLineParser {
+
+     HeaderItem parse(String line, int lineNumber){
         if (line == null || line.isBlank()) {
             throw new LasParseException("empty header line", lineNumber);
         }

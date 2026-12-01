@@ -1,6 +1,7 @@
-package app.project.welldataviewer.parser;
+package app.project.welldataviewer.parser.las;
 
 
+import app.project.welldataviewer.parser.HeaderItem;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.api.Test;

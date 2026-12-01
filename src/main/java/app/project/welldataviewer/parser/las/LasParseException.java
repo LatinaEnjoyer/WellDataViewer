@@ -1,4 +1,4 @@
-package app.project.welldataviewer.parser;
+package app.project.welldataviewer.parser.las;
 
 public class LasParseException extends RuntimeException {
 
