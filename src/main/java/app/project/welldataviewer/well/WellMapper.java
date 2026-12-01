@@ -5,10 +5,7 @@ class WellMapper {
         return new WellResponse(
                 well.id,
                 well.name,
-                well.uwi,
-                well.createdAt,
-                well.country,
-                well.location
+                well.createdAt
         );
     }
 }

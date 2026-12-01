@@ -8,9 +8,6 @@ import java.time.LocalDate;
 record WellRequest(
         @NotBlank
         String name,
-        String uwi,
-        LocalDate createdAt,
-        String country,
-        String location
+        LocalDate createdAt
 ) {
 }

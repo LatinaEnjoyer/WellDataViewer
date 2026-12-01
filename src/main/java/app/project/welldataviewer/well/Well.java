@@ -13,20 +13,14 @@ class Well {
 
     @Column(unique = true)
     String name;
-    String uwi;
 
     LocalDate createdAt;
-    String country;
-    String location;
 
     // empty constructor for JPA
     public Well() {}
 
-    Well(String name, String uwi, LocalDate createdAt, String country, String location) {
+    Well(String name, LocalDate createdAt) {
         this.name = name;
-        this.uwi = uwi;
         this.createdAt = createdAt;
-        this.country = country;
-        this.location = location;
     }
 }
