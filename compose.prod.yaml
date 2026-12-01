@@ -1,0 +1,43 @@
+# Production compose file used on the Azure VM.
+# The image is built by GitHub Actions and pulled from GHCR - no source code on the VM.
+# Secrets come from ~/welldata/.env on the VM (never committed).
+services:
+  db:
+    image: mysql:8.4
+    container_name: welldata-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    # No ports: the database is only reachable inside the Docker network
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    # IMAGE_TAG is set by the CD workflow (commit SHA). Rollback:
+    # IMAGE_TAG=<old-sha> docker compose -f compose.prod.yaml up -d
+    image: ghcr.io/latinaenjoyer/welldataviewer:${IMAGE_TAG:-latest}
+    container_name: welldata-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/${DB_NAME}
+      SPRING_DATASOURCE_USERNAME: ${DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_SERVLET_MULTIPART_MAX_FILE_SIZE: 50MB
+      SPRING_SERVLET_MULTIPART_MAX_REQUEST_SIZE: 50MB
+    ports:
+      - "80:8080"   # public on port 80 (the only web port open in Azure)
+
+volumes:
+  db-data:

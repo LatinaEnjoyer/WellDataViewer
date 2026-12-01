@@ -19,4 +19,11 @@ class WellController {
     WellResponse createWell(@RequestBody @Valid WellRequest wellWellWell) {
         return wellService.create(wellWellWell);
     }
+
+    @PutMapping("/{id}")
+    WellResponse updateWell(@PathVariable Long id, @RequestBody @Valid WellUpdateRequest request) {
+        return wellService.update(id, request);
+
+    }
 }
+

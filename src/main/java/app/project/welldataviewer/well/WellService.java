@@ -1,5 +1,6 @@
 package app.project.welldataviewer.well;
 
+import app.project.welldataviewer.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,5 +22,14 @@ class WellService {
         );
 
         return WellMapper.toResponse(wellRepository.save(newWell));
+    }
+
+    WellResponse update(Long id, WellUpdateRequest request) {
+        Well well = wellRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Well with id " + id + " not found"));
+
+        well.updateMetaData(request.name());
+
+        return WellMapper.toResponse(wellRepository.saveAndFlush(well));
     }
 }

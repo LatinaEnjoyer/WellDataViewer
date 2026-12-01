@@ -1,7 +1,6 @@
 package app.project.welldataviewer.well;
 
 import jakarta.validation.constraints.NotBlank;
-
 import java.time.LocalDate;
 
 
