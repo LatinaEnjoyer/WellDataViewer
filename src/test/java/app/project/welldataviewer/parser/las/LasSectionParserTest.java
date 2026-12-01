@@ -8,7 +8,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class LasSectionParserTest {
+class LasSectionParserTest {
     private final LasSectionParser parser = new LasSectionParser();
 
     @Test

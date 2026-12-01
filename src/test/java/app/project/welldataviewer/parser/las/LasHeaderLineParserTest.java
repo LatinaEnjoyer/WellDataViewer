@@ -9,7 +9,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class LasHeaderLineParserTest {
+class LasHeaderLineParserTest {
 
     private final LasHeaderLineParser parser = new LasHeaderLineParser();
 
