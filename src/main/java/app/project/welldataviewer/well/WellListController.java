@@ -1,11 +1,13 @@
 package app.project.welldataviewer.well;
 
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
 @RestController
+@RequestMapping("/api/wells")
 class WellListController {
 
     private final WellListService wellListService;
@@ -14,7 +16,7 @@ class WellListController {
         this.wellListService = wellListService;
     }
 
-    @GetMapping("/api/wells")
+    @GetMapping
     List<WellListResponse> getWells() {
         return wellListService.findAllWells();
     }
