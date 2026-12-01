@@ -25,18 +25,12 @@ class WellServiceTest {
 
     private final WellRequest request = new WellRequest(
             "testName",
-            "testUwi",
-            LocalDate.of(1967,12,12),
-            "testCountry",
-            "testLocation"
+            LocalDate.of(1967,12,12)
     );
 
     private final Well savedWell = new Well(
             request.name(),
-            request.uwi(),
-            request.createdAt(),
-            request.country(),
-            request.location()
+            request.createdAt()
     );
 
     @Test
@@ -47,10 +41,7 @@ class WellServiceTest {
 
         assertNotNull(response);
         assertEquals("testName", response.name());
-        assertEquals("testUwi", response.uwi());
         assertEquals(LocalDate.of(1967,12,12), response.createdAt());
-        assertEquals("testCountry", response.country());
-        assertEquals("testLocation", response.location());
 
         verify(wellRepository).save(any(Well.class));
     }

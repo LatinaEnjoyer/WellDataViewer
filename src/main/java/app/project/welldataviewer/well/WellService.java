@@ -17,10 +17,7 @@ class WellService {
         // throws DataIntegrityViolationException if name is not unique.
         Well newWell = new Well(
                 wellRequest.name(),
-                wellRequest.uwi(),
-                wellRequest.createdAt(),
-                wellRequest.country(),
-                wellRequest.location()
+                wellRequest.createdAt()
         );
 
         return WellMapper.toResponse(wellRepository.save(newWell));
