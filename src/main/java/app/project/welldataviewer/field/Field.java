@@ -1,4 +1,4 @@
-package app.project.welldataviewer.Field;
+package app.project.welldataviewer.field;
 
 
 import jakarta.persistence.Entity;
