@@ -6,7 +6,7 @@ public class CsvParseException extends IllegalArgumentException {
     private final int lineNumber;
 
     public CsvParseException(int lineNumber, String message) {
-        super("Linje " + lineNumber + ": " + message);
+        super("Line " + lineNumber + ": " + message);
         this.lineNumber = lineNumber;
     }
 
