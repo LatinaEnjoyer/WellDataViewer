@@ -19,23 +19,16 @@ class Well {
     String name;
 
 
-    @Size(max = 100)
-    @Column(length = 100)
-    String field;
-
-
     LocalDate createdAt;
 
     // empty constructor for JPA
     public Well() {}
 
-    Well(String name, String field, LocalDate createdAt) {
+    Well(String name, LocalDate createdAt) {
         this.name = name;
-        this.field = field;
         this.createdAt = createdAt;
     }
-    void updateMetaData(String name,String field){
+    void updateMetaData(String name){
         this.name=name;
-        this.field=field;
     }
 }

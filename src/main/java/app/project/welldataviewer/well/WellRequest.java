@@ -10,10 +10,6 @@ record WellRequest(
         @NotBlank
         String name,
 
-        @Size(max=100)
-        String field,
-
-
         LocalDate createdAt
 ) {
 }

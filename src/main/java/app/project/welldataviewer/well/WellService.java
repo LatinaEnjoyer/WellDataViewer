@@ -18,7 +18,6 @@ class WellService {
         // throws DataIntegrityViolationException if name is not unique.
         Well newWell = new Well(
                 wellRequest.name(),
-                wellRequest.field(),
                 wellRequest.createdAt()
         );
 
@@ -29,7 +28,7 @@ class WellService {
         Well well = wellRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Well with id " + id + " not found"));
 
-        well.updateMetaData(request.name(), request.field());
+        well.updateMetaData(request.name());
 
         return WellMapper.toResponse(wellRepository.saveAndFlush(well));
     }
