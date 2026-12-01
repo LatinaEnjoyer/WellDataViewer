@@ -5,6 +5,7 @@ import java.time.LocalDate;
 record WellResponse(
         Long id,
         String name,
+        String field,
         LocalDate createdAt
 ) {
 }

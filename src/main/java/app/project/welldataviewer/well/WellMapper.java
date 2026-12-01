@@ -5,6 +5,7 @@ class WellMapper {
         return new WellResponse(
                 well.id,
                 well.name,
+                well.field,
                 well.createdAt
         );
     }
