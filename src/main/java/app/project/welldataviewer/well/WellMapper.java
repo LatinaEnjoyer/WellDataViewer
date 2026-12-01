@@ -1,7 +1,11 @@
 package app.project.welldataviewer.well;
 
 class WellMapper {
-    static WellResponse toResponse(WellRequest wellRequest) {
-        return new WellResponse();
+    static WellResponse toResponse(Well well) {
+        return new WellResponse(
+                well.id,
+                well.name,
+                well.createdAt
+        );
     }
 }

@@ -1,5 +1,6 @@
 package app.project.welldataviewer.well;
 
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,8 +15,8 @@ class WellController {
     }
 
     @PostMapping("/create")
-    @ResponseStatus(HttpStatus.ACCEPTED)
-    WellResponse createWell(@RequestBody WellRequest wellWellWell) {
+    @ResponseStatus(HttpStatus.CREATED)
+    WellResponse createWell(@RequestBody @Valid WellRequest wellWellWell) {
         return wellService.create(wellWellWell);
     }
 }
