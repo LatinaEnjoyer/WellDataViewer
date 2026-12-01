@@ -15,10 +15,7 @@ class WellListService {
 
     List<WellListResponse> findAllWells() {
         return wellRepository.findAll().stream()
-                .map(well -> new WellListResponse(
-                        well.id,
-                        well.name,
-                        well.field == null ? null : well.field.getName()))
+                .map(well -> new WellListResponse(well.id, well.name))
                 .toList();
     }
 }

@@ -1,6 +1,5 @@
 package app.project.welldataviewer.well;
 
-import app.project.welldataviewer.field.Field;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
