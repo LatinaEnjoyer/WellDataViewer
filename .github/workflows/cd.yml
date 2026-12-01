@@ -5,6 +5,7 @@ name: CD
 on:
   push:
     branches: [main]
+  workflow_dispatch: 
 
 # Least privilege: read the code, write the image to GHCR - nothing else.
 permissions:
