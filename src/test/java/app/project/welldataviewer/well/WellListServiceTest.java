@@ -10,7 +10,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -22,30 +22,37 @@ class WellListServiceTest {
     @InjectMocks
     private WellListService wellListService;
 
-    @Test
-    void findAllWells_returnsNameAndFieldName() {
-        Field field = mock(Field.class);
-        when(field.getName()).thenReturn("Johan Sverdrup");
-
-        Well well = new Well("A-12", null);
-        well.id = 1L;
-        well.field = field;
-        when(wellRepository.findAll()).thenReturn(List.of(well));
-
-        List<WellListResponse> result = wellListService.findAllWells();
-
-        assertEquals(List.of(new WellListResponse(1L, "A-12", "Johan Sverdrup")), result);
+    private static Well well(Long id, String name) {
+        Well well = new Well();
+        well.id = id;
+        well.name = name;
+        return well;
     }
 
     @Test
-    void findAllWells_wellWithoutField_returnsNullFieldName() {
-        Well well = new Well("B-7", null);
-        well.id = 2L;
-        when(wellRepository.findAll()).thenReturn(List.of(well));
+    void findAllWells_returnsIdAndName() {
+        when(wellRepository.findAll()).thenReturn(List.of(well(1L, "A-12")));
 
         List<WellListResponse> result = wellListService.findAllWells();
 
-        assertEquals(List.of(new WellListResponse(2L, "B-7", null)), result);
+        assertEquals(List.of(new WellListResponse(1L, "A-12")), result);
+        verify(wellRepository).findAll();
+    }
+
+    @Test
+    void findAllWells_returnsAllWells() {
+        when(wellRepository.findAll()).thenReturn(List.of(
+                well(1L, "A-12"),
+                well(2L, "B-7"),
+                well(3L, "C-1")
+        ));
+
+        List<WellListResponse> result = wellListService.findAllWells();
+
+        assertEquals(3, result.size());
+        assertEquals("A-12", result.get(0).name());
+        assertEquals("B-7", result.get(1).name());
+        assertEquals("C-1", result.get(2).name());
     }
 
     @Test
