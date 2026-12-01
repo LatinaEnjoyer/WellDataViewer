@@ -19,12 +19,14 @@ class Well {
 
     LocalDate createdAt;
 
+
     // empty constructor for JPA
     public Well() {}
 
     Well(String name, LocalDate createdAt) {
         this.name = name;
         this.createdAt = createdAt;
+
     }
     void updateMetaData(String name){
         this.name=name;
