@@ -14,8 +14,7 @@ class Well {
     Long id;
 
     @NotBlank
-    @Size(max =100)
-    @Column(unique = true, nullable = false, length = 100)
+    @Column(unique = true)
     String name;
 
 
