@@ -4,9 +4,10 @@ import app.project.welldataviewer.parser.ParsedLog;
 import org.junit.jupiter.api.Test;
 import java.io.InputStreamReader;
 import java.io.Reader;
+import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 public class LasParserTest {
     private final LasParser parser = new LasParser();
@@ -61,6 +62,42 @@ public class LasParserTest {
         double[] msfl = log.values()[11];
         assertTrue(Double.isNaN(msfl[0]), "MSFL row 0 should be NaN");
         assertEquals(3.5535, msfl[161], 1e-9);
+    }
+    @Test
+    void lasVersion3ThrowsException() {
+        LasParseException ex = assertThrows(LasParseException.class, () ->
+                parseFile("GAEA_Sample_Digitized_Geophysical_Log.las"));
+        // sample LAS 3.0 file used
+        assertTrue(ex.getMessage().contains("3.0"));
+    }
+    @Test
+    void missingDataSectionThrowsException() {
+        LasParseException ex = assertThrows(LasParseException.class,
+                () -> parser.parse(new StringReader("""
+                    ~V
+                    VERS. 2.0 : version
+                    ~W
+                    STRT.FT 0.0 : start
+                    NULL.  -999.25 : null
+                    ~C
+                    DEPT.FT : depth
+                    """)));
+        assertTrue(ex.getMessage().contains("~A"));
+    }
+    @Test
+    void missingVersionValueThrowsException() {
+        LasParseException ex = assertThrows(LasParseException.class,
+                () -> parser.parse(new StringReader("""
+                    ~V
+                    WRAP. NO : one line
+                    ~W
+                    STRT.FT 0.0 : start
+                    NULL.  -999.25 : null
+                    ~C
+                    DEPT.FT : depth
+                    ~A
+                    """)));
+        assertTrue(ex.getMessage().contains("VERS"));
     }
 
 }

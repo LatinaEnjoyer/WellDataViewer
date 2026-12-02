@@ -1,22 +1,34 @@
 package app.project.welldataviewer.parser.las;
 
 import app.project.welldataviewer.parser.HeaderItem;
+import app.project.welldataviewer.parser.LogFileParser;
 import app.project.welldataviewer.parser.ParsedLog;
 
 import java.io.Reader;
 import java.util.ArrayList;
 import java.util.List;
 
-public class LasParser {
+public class LasParser implements LogFileParser {
 
     private final LasSectionParser sectionParser = new LasSectionParser();
     private final LasHeaderLineParser headerParser = new LasHeaderLineParser();
     private final LasDataParser dataParser= new LasDataParser();
 
-    ParsedLog parse(Reader reader){
+    @Override
+    public boolean supports(String fileName) {
+        return fileName != null && fileName.toLowerCase().endsWith(".las");
+    }
+    @Override
+    public ParsedLog parse(Reader reader){
        LasSections sections = sectionParser.parse(reader);
 
         List<HeaderItem> version = parseHeaders(sections.version());
+        // checks version and data section before anything else is parsed
+        checkVersion(version);
+        if (!sections.hasDataSection()) {
+            throw new LasParseException("missing ~A section", 0);
+        }
+
         List<HeaderItem> well = parseHeaders(sections.well());
         List<HeaderItem> curves = parseHeaders(sections.curves());
         List<HeaderItem> parameters = parseHeaders(sections.parameters());
@@ -45,5 +57,16 @@ public class LasParser {
             }
         }
         throw new LasParseException("missing NULL in ~W section", 0);
+    }
+
+    private void checkVersion(List<HeaderItem> version) {
+        for (HeaderItem item : version) {
+            if (item.mnemonic().equalsIgnoreCase("VERS")) {
+                String value = item.value();
+                if (value.startsWith("2")) return;           // supported
+                throw new LasParseException("LAS version " + value + " is not supported, only 2.0", 0);
+            }
+        }
+        throw new LasParseException("missing VERS in ~V section", 0);
     }
 }

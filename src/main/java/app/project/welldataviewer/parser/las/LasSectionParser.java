@@ -46,12 +46,8 @@ class LasSectionParser {
                 case 'O' -> other.add(trimmed);
             }
         }
-            //throw exception if ~A section is missing
-            if (!seenData) {
-                throw new LasParseException("missing ~A section", lineNumber);
-            }
             return new LasSections(version, well, curves, parameters,
-                    String.join("\n", other), data);
+                    String.join("\n", other), data, seenData);
 
         }catch(IOException e){
             throw  new LasParseException("could not read file "+ e.getMessage(),0);

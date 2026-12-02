@@ -165,17 +165,16 @@ class LasSectionParserTest {
                 sections.other(),"~O returns one string");
     }
     @Test
-    void missingDataSectionThrowsException(){
-        LasParseException ex = assertThrows(LasParseException.class,
-                () -> parser.parse(new StringReader("""
+    void missingDataSectionCheck(){
+        LasSections sections = parser.parse(new StringReader("""
                     ~V
                     VERS. 2.0 : version
                     ~W
                     STRT.FT 0.0 : start
                     ~C
                     DEPT.FT : depth
-                    """)));
-        assertTrue(ex.getMessage().contains("~A"), "message should mention ~A");
+                    """));
+        assertFalse(sections.hasDataSection(), "File is missing a ~A section");
     }
     @Test
     void textBeforeFirstSection(){
