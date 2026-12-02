@@ -1,4 +1,10 @@
 package app.project.welldataviewer.well;
 
-record WellResponse() {
+import java.time.LocalDate;
+
+record WellResponse(
+        Long id,
+        String name,
+        LocalDate createdAt
+) {
 }

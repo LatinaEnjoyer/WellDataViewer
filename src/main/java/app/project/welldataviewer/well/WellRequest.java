@@ -1,4 +1,12 @@
 package app.project.welldataviewer.well;
 
-record WellRequest() {
+import jakarta.validation.constraints.NotBlank;
+import java.time.LocalDate;
+
+
+record WellRequest(
+        @NotBlank
+        String name,
+        LocalDate createdAt
+) {
 }

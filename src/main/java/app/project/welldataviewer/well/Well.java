@@ -1,11 +1,9 @@
 package app.project.welldataviewer.well;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 
 @Entity
 public class Well {
@@ -14,22 +12,24 @@ public class Well {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     Long id;
 
+    @NotBlank
+    @Column(unique = true)
     String name;
-    String uwi;
 
-    LocalDateTime createdAt;
-    String country;
-    String location;
+
+    LocalDate createdAt;
+
 
     // empty constructor for JPA
     public Well() {}
 
-    Well(String name, String uwi, LocalDateTime createdAt, String country, String location) {
+    Well(String name, LocalDate createdAt) {
         this.name = name;
-        this.uwi = uwi;
         this.createdAt = createdAt;
-        this.country = country;
-        this.location = location;
+
+    }
+    void updateMetaData(String name){
+        this.name=name;
     }
 
     public Long getId() {
