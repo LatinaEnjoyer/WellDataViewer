@@ -48,7 +48,7 @@ class WellServiceTest {
     }
 
     @Test
-    void update_chagesName(){
+    void update_changesName(){
         Well existingWell = new Well("oldName",LocalDate.of(2020,1,1));
 
         when(wellRepository.findById(1L)).thenReturn(Optional.of(existingWell));

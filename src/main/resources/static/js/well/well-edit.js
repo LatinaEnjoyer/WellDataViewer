@@ -18,6 +18,40 @@ async function loadWells(){
     }
     fillNameInput();
 }
+function fillNameInput(){
+    const selectWell = wells.find(well => well.id === Number(wellSelect.value));
+    nameInput.value = selectWell ? selectWell.name : "";
+}
+async function saveWell(event) {
+    event.preventDefault();
+
+    const selectedId = wellSelect.value;
+    const response = await fetch(`/api/well/${selectedId}`, {
+        method: "PUT",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({name: nameInput.value.trim()})
+    });
+    if (!response.ok) {
+        showMessage(errorText(response.status), true);
+        return;
+
+    }
+
+    showMessage("Brønden er gemt.", false)
+    await loadWells();
+    wellSelect.value = selectedId;
+    fillNameInput();
+}
+
+function errorText(status) {
+    switch (status) {
+        case 400: return "Navnet må ikke være tomt.";
+        case 404: return "Brønden findes ikke længere.";
+        case 409: return "Der findes allerede en brønd med det navn.";
+        default: return "Noget gik galt. Prøv igen.";
+    }
+}
+
 
 function showMessage(text, isError){
     message.textContent = text;
@@ -27,4 +61,3 @@ function showMessage(text, isError){
 wellSelect.addEventListener("change", fillNameInput);
 form.addEventListener("submit", saveWell);
 loadWells();
-
