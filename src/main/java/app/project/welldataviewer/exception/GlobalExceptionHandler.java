@@ -1,5 +1,6 @@
 package app.project.welldataviewer.exception;
 
+import app.project.welldataviewer.csv.CsvParseException;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ProblemDetail;
@@ -20,6 +21,7 @@ public class GlobalExceptionHandler {
         return pd;
 
     }
+
     @ExceptionHandler(ResourceNotFoundException.class)
     ProblemDetail handleResourceNotFoundException(ResourceNotFoundException ex) {
         ProblemDetail pd = ProblemDetail.forStatus(404);
@@ -28,6 +30,7 @@ public class GlobalExceptionHandler {
         return pd;
 
     }
+
     @ExceptionHandler(ConstraintViolationException.class)
     ProblemDetail handleConstraintViolationException(ConstraintViolationException ex) {
         Map<String, String> errors = new HashMap<>();
@@ -40,6 +43,14 @@ public class GlobalExceptionHandler {
         return pd;
     }
 
+    @ExceptionHandler(CsvParseException.class)
+    ProblemDetail handleCsvParseException(CsvParseException ex) {
+        ProblemDetail pd = ProblemDetail.forStatus(400);
+        pd.setTitle("Invalid CSV File");
+        pd.setDetail(ex.getMessage());
+        pd.setProperty("line", ex.getLineNumber());
+        return pd;
 
 
+    }
 }
