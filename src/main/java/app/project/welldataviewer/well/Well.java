@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotBlank;
 import java.time.LocalDate;
 
 @Entity
-class Well {
+public class Well {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
