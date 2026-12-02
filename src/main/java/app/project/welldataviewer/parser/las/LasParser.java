@@ -3,11 +3,12 @@ package app.project.welldataviewer.parser.las;
 import app.project.welldataviewer.parser.HeaderItem;
 import app.project.welldataviewer.parser.LogFileParser;
 import app.project.welldataviewer.parser.ParsedLog;
+import org.springframework.stereotype.Component;
 
 import java.io.Reader;
 import java.util.ArrayList;
 import java.util.List;
-
+    @Component
 public class LasParser implements LogFileParser {
 
     private final LasSectionParser sectionParser = new LasSectionParser();

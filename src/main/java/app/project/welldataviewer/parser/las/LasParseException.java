@@ -1,6 +1,6 @@
 package app.project.welldataviewer.parser.las;
 
-class LasParseException extends RuntimeException {
+class LasParseException extends LogParseException {
 
     private final int lineNumber;
 
