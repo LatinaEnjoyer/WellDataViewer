@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Upload Zones</title>
+</head>
+<body>
+<h1>Upload zones</h1>
+
+<form id="zone-upload-form">
+    <label for="well-select">Well</label>
+    <select id="well-select" required></select>
+
+    <label for="zone-file">CSV file</label>
+    <input id="zone-file" type="file" accept=".csv" required>
+
+    <button id="upload-button" type="submit">Upload</button>
+</form>
+
+<p>The file must have the columns <code>name</code>, <code>top</code> and <code>bottom</code>, for example:</p>
+<pre>name,top,bottom
+Sand A,1200.5,1250
+Shale B,1250,1310.75</pre>
+
+<p id="message"></p>
+
+<h2>Zones</h2>
+<table>
+    <thead>
+    <tr>
+        <th>Name</th>
+        <th>Top</th>
+        <th>Bottom</th>
+    </tr>
+    </thead>
+    <tbody id="zone-table-body"></tbody>
+</table>
+<p id="no-zones" hidden>This well has no zones yet.</p>
+
+<script src="zone-upload.js"></script>
+</body>
+</html>

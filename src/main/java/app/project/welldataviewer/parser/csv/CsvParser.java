@@ -1,4 +1,4 @@
-package app.project.welldataviewer.csv;
+package app.project.welldataviewer.parser.csv;
 
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
@@ -12,8 +12,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
-// Læser CSV-filer i dansk (; og decimalkomma) eller engelsk (, og decimalpunktum) format.
-// Første linje skal være kolonnenavne. Anden linje må gerne være enheder (fx Feet,Degree).
+// Reads CSV files in Danish (; and decimal comma) or English (, and decimal point) format.
+// The first line must contain column names. The second line may contain units (e.g. Feet,Degree).
 public final class CsvParser {
 
     private static final int MAX_HEADER_LENGTH = 64 * 1024;
@@ -29,7 +29,7 @@ public final class CsvParser {
                 .setDelimiter(delimiter)
                 .setHeader()
                 .setSkipHeaderRecord(true)
-                .setIgnoreEmptyLines(false) // så linjenumrene passer; tomme linjer springes over nedenfor
+                .setIgnoreEmptyLines(false) // keeps line numbers correct; blank lines are skipped below
                 .setTrim(true)
                 .build();
 
@@ -43,7 +43,7 @@ public final class CsvParser {
             List<CsvRow> rows = new ArrayList<>();
 
             for (CSVRecord record : parser) {
-                int lineNumber = (int) record.getRecordNumber() + 1; // +1 for header-linjen
+                int lineNumber = (int) record.getRecordNumber() + 1; // +1 for the header line
                 if (isBlankLine(record)) {
                     continue;
                 }
@@ -61,7 +61,7 @@ public final class CsvParser {
         }
     }
 
-    // Excel og Numbers sætter ofte et usynligt BOM-tegn i starten af filen
+    // Excel and Numbers often put an invisible BOM character at the start of the file
     private static void skipBom(BufferedReader reader) throws IOException {
         reader.mark(1);
         if (reader.read() != '\uFEFF') {
@@ -69,7 +69,7 @@ public final class CsvParser {
         }
     }
 
-    // Kigger på header-linjen: indeholder den semikolon, er det dansk format
+    // Looks at the header line: if it contains a semicolon, the file uses Danish format
     private static char detectDelimiter(BufferedReader reader) throws IOException {
         reader.mark(MAX_HEADER_LENGTH);
         String headerLine = reader.readLine();
@@ -81,7 +81,7 @@ public final class CsvParser {
         return record.size() == 1 && record.get(0).isBlank();
     }
 
-    // En enhedslinje har tekst i cellerne, men ingen tal (fx Feet,Degree,Degree)
+    // A units line has text in its cells but no numbers (e.g. Feet,Degree,Degree)
     private static boolean isUnitsLine(CSVRecord record) {
         boolean hasText = false;
         for (String value : record) {

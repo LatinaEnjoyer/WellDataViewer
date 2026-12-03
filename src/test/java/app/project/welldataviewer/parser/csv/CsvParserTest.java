@@ -1,4 +1,4 @@
-package app.project.welldataviewer.csv;
+package app.project.welldataviewer.parser.csv;
 
 import org.junit.jupiter.api.Test;
 
@@ -12,7 +12,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class CsvParserTest {
 
-    // Laver en tekst om til en "fil", så testene ikke behøver rigtige filer
+    // Turns a string into a "file", so the tests do not need real files
     private static InputStream csv(String content) {
         return new ByteArrayInputStream(content.getBytes(StandardCharsets.UTF_8));
     }
@@ -96,7 +96,7 @@ class CsvParserTest {
 
     @Test
     void parsesRealSurveyFile() throws IOException {
-        InputStream file = getClass().getResourceAsStream("/RIGS-1_survey.csv");
+        InputStream file = getClass().getResourceAsStream("/csv/RIGS-1_survey.csv");
 
         CsvTable table = CsvParser.parse(file);
 

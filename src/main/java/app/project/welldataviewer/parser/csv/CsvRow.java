@@ -1,10 +1,10 @@
-package app.project.welldataviewer.csv;
+package app.project.welldataviewer.parser.csv;
 
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-// Én datalinje fra en CSV-fil. Værdier slås op på kolonnenavn (uden forskel på store/små bogstaver).
+// One data line from a CSV file. Values are looked up by column name (case-insensitive).
 public class CsvRow {
 
     private final int lineNumber;
@@ -23,7 +23,7 @@ public class CsvRow {
         return lineNumber;
     }
 
-    // Alle værdier i samme rækkefølge som kolonnerne, fx til preview
+    // All values in the same order as the columns, e.g. for a preview
     public List<String> getValues() {
         return values;
     }
@@ -43,7 +43,7 @@ public class CsvRow {
         return value;
     }
 
-    // Tom celle giver null (fx manglende måling)
+    // An empty cell returns null (e.g. a missing measurement)
     public Double getDouble(String column) {
         String value = get(column);
         if (value == null || value.isBlank()) {

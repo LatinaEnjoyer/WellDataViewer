@@ -10,7 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional
-class WellService {
+public class WellService {
 
     private final WellRepository wellRepository;
     private final DatasetRepository datasetRepository;
@@ -44,12 +44,17 @@ class WellService {
 
         return WellMapper.toResponse(wellRepository.saveAndFlush(well));
     }
-    void delete(Long id){
-        if(!wellRepository.existsById(id)){
+    void delete(Long id) {
+        if (!wellRepository.existsById(id)) {
             throw new ResourceNotFoundException("Well with id " + id + " not found");
         }
         datasetService.deleteDatasetsForWell(id);
         zoneService.deleteZonesForWell(id);
         wellRepository.deleteById(id);
+    }
+
+    public Well findWell(Long wellId) {
+        return wellRepository.findById(wellId)
+                .orElseThrow(() -> new ResourceNotFoundException("well " + wellId + " not found"));
     }
 }
