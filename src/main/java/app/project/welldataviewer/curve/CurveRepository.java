@@ -8,4 +8,7 @@ interface CurveRepository extends JpaRepository<Curve, Long> {
 
     List<Curve> findAllByDataset_Id(Long datasetId);
 
+
+    void deleteByDataset_Id(Long datasetId);
+
 }

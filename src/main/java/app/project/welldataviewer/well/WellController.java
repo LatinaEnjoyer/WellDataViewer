@@ -25,5 +25,11 @@ class WellController {
         return wellService.update(id, request);
 
     }
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void deleteWell(@PathVariable Long id) {
+        wellService.delete(id);
+    }
+
 }
 
