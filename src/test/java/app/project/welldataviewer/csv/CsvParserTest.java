@@ -12,7 +12,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class CsvParserTest {
 
-    // Laver en tekst om til en "fil", så testene ikke behøver rigtige filer
+    // Turns a string into a "file", so the tests do not need real files
     private static InputStream csv(String content) {
         return new ByteArrayInputStream(content.getBytes(StandardCharsets.UTF_8));
     }

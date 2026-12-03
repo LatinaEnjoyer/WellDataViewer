@@ -22,7 +22,7 @@ public class Zone {
     @Column(nullable = false)
     private double bottomDepth;
 
-    // Reference til brønden via id, da Well er package-private i well-pakken
+    // References the well by id instead of a JPA relation, keeping the zone package loosely coupled to the well package
     @Column(name = "well_id", nullable = false)
     private Long wellId;
 
