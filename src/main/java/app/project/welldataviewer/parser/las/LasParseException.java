@@ -1,15 +1,12 @@
 package app.project.welldataviewer.parser.las;
 
+import app.project.welldataviewer.parser.LogParseException;
+
 class LasParseException extends LogParseException {
 
-    private final int lineNumber;
 
     LasParseException(String message, int lineNumber) {
-        super("Line " + lineNumber + ": " + message);
-        this.lineNumber = lineNumber;
+        super(message, lineNumber);
     }
 
-    int getLineNumber() {
-        return lineNumber;
-    }
 }
