@@ -34,8 +34,8 @@ public class ZoneService {
         return zoneRepository.save(new Zone(name, topDepth, bottomDepth, wellId));
     }
 
-    // Importerer zoner fra en CSV-fil med kolonnerne name, top og bottom.
-    // Alt-eller-intet: hvis én linje er ugyldig, gemmes ingen af zonerne.
+    // Imports zones from a CSV file with the columns name, top and bottom.
+    // All or nothing: if one line is invalid, none of the zones are saved.
     @Transactional
     public List<Zone> importZonesFromCsv(Long wellId, InputStream csv) throws IOException {
         requireWellExists(wellId);
@@ -66,7 +66,7 @@ public class ZoneService {
         return zoneRepository.findByWellId(wellId);
     }
 
-    // Skal kaldes, når en brønd slettes (US-08), da databasen ikke selv sletter zonerne
+    // Must be called when a well is deleted (US-08), as the database does not delete the zones itself
     @Transactional
     public void deleteZonesForWell(Long wellId) {
         zoneRepository.deleteByWellId(wellId);

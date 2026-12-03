@@ -6,7 +6,7 @@ const message = document.getElementById("message");
 const zoneTableBody = document.getElementById("zone-table-body");
 const noZones = document.getElementById("no-zones");
 
-// Henter alle brønde og fylder dropdown'en
+// Loads all wells and fills the dropdown
 async function loadWells() {
     const response = await fetch("/api/wells");
     if (!response.ok) {
@@ -31,7 +31,7 @@ async function loadWells() {
     await loadZones();
 }
 
-// Henter zonerne for den valgte brønd og viser dem i tabellen
+// Loads the zones of the selected well and shows them in the table
 async function loadZones() {
     zoneTableBody.innerHTML = "";
     noZones.hidden = true;
@@ -53,14 +53,14 @@ async function loadZones() {
     noZones.hidden = zones.length > 0;
 }
 
-// textContent i stedet for innerHTML, så tekst fra filen aldrig bliver kørt som HTML
+// textContent instead of innerHTML, so text from the file is never run as HTML
 function createCell(text) {
     const cell = document.createElement("td");
     cell.textContent = text;
     return cell;
 }
 
-// Sender den valgte fil til backend
+// Sends the selected file to the backend
 async function uploadZones(event) {
     event.preventDefault();
 
@@ -77,7 +77,7 @@ async function uploadZones(event) {
     showMessage("Uploading...", false);
 
     try {
-        // Ingen Content-Type header: browseren sætter selv multipart/form-data med boundary
+        // No Content-Type header: the browser sets multipart/form-data with a boundary itself
         const response = await fetch(`/api/wells/${wellSelect.value}/zones`, {
             method: "POST",
             body: formData
@@ -99,7 +99,7 @@ async function uploadZones(event) {
     }
 }
 
-// Bruger serverens fejlbesked (fx "Line 3: top ... must be less than bottom ...") hvis den findes
+// Uses the server's error message (e.g. "Line 3: top ... must be less than bottom ...") if there is one
 async function errorText(response) {
     try {
         const problem = await response.json();
@@ -107,7 +107,7 @@ async function errorText(response) {
             return problem.detail;
         }
     } catch (error) {
-        // Svaret var ikke JSON. Falder tilbage til en generel besked nedenfor.
+        // The response was not JSON. Falls back to a general message below.
     }
 
     switch (response.status) {

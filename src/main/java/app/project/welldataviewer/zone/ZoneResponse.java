@@ -1,6 +1,6 @@
 package app.project.welldataviewer.zone;
 
-// Det, frontenden får tilbage. Vi sender ikke entityen direkte ud.
+// What the frontend receives. The entity is never sent out directly.
 record ZoneResponse(Long id, String name, double topDepth, double bottomDepth) {
 
     static ZoneResponse from(Zone zone) {
