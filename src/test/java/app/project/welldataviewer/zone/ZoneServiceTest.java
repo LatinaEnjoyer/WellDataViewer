@@ -1,6 +1,6 @@
 package app.project.welldataviewer.zone;
 
-import app.project.welldataviewer.csv.CsvParseException;
+import app.project.welldataviewer.parser.csv.CsvParseException;
 import app.project.welldataviewer.exception.ResourceNotFoundException;
 import app.project.welldataviewer.well.WellRepository;
 import org.junit.jupiter.api.Test;

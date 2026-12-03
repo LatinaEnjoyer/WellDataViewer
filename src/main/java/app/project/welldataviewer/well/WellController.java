@@ -23,7 +23,6 @@ class WellController {
     @PutMapping("/{id}")
     WellResponse updateWell(@PathVariable Long id, @RequestBody @Valid WellUpdateRequest request) {
         return wellService.update(id, request);
-
     }
 }
 

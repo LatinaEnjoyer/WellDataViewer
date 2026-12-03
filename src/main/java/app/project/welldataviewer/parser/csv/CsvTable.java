@@ -1,4 +1,4 @@
-package app.project.welldataviewer.csv;
+package app.project.welldataviewer.parser.csv;
 
 import java.util.List;
 

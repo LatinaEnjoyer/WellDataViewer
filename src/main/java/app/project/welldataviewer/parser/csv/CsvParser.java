@@ -1,4 +1,4 @@
-package app.project.welldataviewer.csv;
+package app.project.welldataviewer.parser.csv;
 
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;

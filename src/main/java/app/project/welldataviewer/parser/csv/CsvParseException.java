@@ -1,4 +1,4 @@
-package app.project.welldataviewer.csv;
+package app.project.welldataviewer.parser.csv;
 
 // Extends IllegalArgumentException, as an invalid file is invalid user input
 public class    CsvParseException extends IllegalArgumentException {

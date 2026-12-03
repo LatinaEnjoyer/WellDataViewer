@@ -1,4 +1,4 @@
-package app.project.welldataviewer.csv;
+package app.project.welldataviewer.parser.csv;
 
 import org.junit.jupiter.api.Test;
 
@@ -96,7 +96,7 @@ class CsvParserTest {
 
     @Test
     void parsesRealSurveyFile() throws IOException {
-        InputStream file = getClass().getResourceAsStream("/RIGS-1_survey.csv");
+        InputStream file = getClass().getResourceAsStream("/csv/RIGS-1_survey.csv");
 
         CsvTable table = CsvParser.parse(file);
 

@@ -1,6 +1,7 @@
 package app.project.welldataviewer.exception;
 
-import app.project.welldataviewer.csv.CsvParseException;
+import app.project.welldataviewer.parser.LogParseException;
+import app.project.welldataviewer.parser.csv.CsvParseException;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ProblemDetail;
@@ -52,5 +53,15 @@ public class GlobalExceptionHandler {
         return pd;
 
 
+    }
+    @ExceptionHandler(LogParseException.class)
+    ProblemDetail handleLogParseException(LogParseException ex) {
+        ProblemDetail pd = ProblemDetail.forStatus(400);
+        pd.setTitle("Invalid Log File");
+        pd.setDetail(ex.getMessage());
+        if (ex.getLineNumber() > 0) {
+            pd.setProperty("line", ex.getLineNumber());
+        }
+        return pd;
     }
 }

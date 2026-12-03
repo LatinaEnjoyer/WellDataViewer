@@ -1,9 +1,9 @@
 package app.project.welldataviewer.zone;
 
-import app.project.welldataviewer.csv.CsvParseException;
-import app.project.welldataviewer.csv.CsvParser;
-import app.project.welldataviewer.csv.CsvRow;
-import app.project.welldataviewer.csv.CsvTable;
+import app.project.welldataviewer.parser.csv.CsvParseException;
+import app.project.welldataviewer.parser.csv.CsvParser;
+import app.project.welldataviewer.parser.csv.CsvRow;
+import app.project.welldataviewer.parser.csv.CsvTable;
 import app.project.welldataviewer.exception.ResourceNotFoundException;
 import app.project.welldataviewer.well.WellRepository;
 import org.springframework.stereotype.Service;
