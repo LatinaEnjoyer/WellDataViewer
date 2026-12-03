@@ -1,4 +1,4 @@
-package app.project.welldataviewer.csv;
+package app.project.welldataviewer.parser.csv;
 
 // Arver fra IllegalArgumentException, så eksisterende fejlhåndtering (400 Bad Request) virker
 public class    CsvParseException extends IllegalArgumentException {

@@ -1,6 +1,6 @@
 package app.project.welldataviewer.exception;
 
-import app.project.welldataviewer.csv.CsvParseException;
+import app.project.welldataviewer.parser.csv.CsvParseException;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ProblemDetail;
