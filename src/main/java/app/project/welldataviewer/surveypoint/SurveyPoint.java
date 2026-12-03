@@ -1,5 +1,6 @@
-package app.project.welldataviewer.dataset;
+package app.project.welldataviewer.surveypoint;
 
+import app.project.welldataviewer.dataset.Dataset;
 import jakarta.persistence.*;
 
 @Entity

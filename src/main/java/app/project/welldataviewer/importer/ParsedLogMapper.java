@@ -1,9 +1,9 @@
 package app.project.welldataviewer.importer;
 
-import app.project.welldataviewer.dataset.Curve;
+import app.project.welldataviewer.curve.Curve;
 import app.project.welldataviewer.dataset.Dataset;
 import app.project.welldataviewer.dataset.DatasetType;
-import app.project.welldataviewer.dataset.SurveyPoint;
+import app.project.welldataviewer.surveypoint.SurveyPoint;
 import app.project.welldataviewer.parser.HeaderItem;
 import app.project.welldataviewer.parser.LogParseException;
 import app.project.welldataviewer.parser.ParsedLog;

@@ -1,11 +1,18 @@
 package app.project.welldataviewer.importer;
 
+import app.project.welldataviewer.curve.Curve;
+import app.project.welldataviewer.curve.CurveRepository;
+import app.project.welldataviewer.curve.CurveRequest;
+import app.project.welldataviewer.curve.CurveService;
 import app.project.welldataviewer.dataset.*;
 import app.project.welldataviewer.exception.ResourceNotFoundException;
 import app.project.welldataviewer.parser.HeaderItem;
 import app.project.welldataviewer.parser.LogFileParser;
 import app.project.welldataviewer.parser.LogParseException;
 import app.project.welldataviewer.parser.ParsedLog;
+import app.project.welldataviewer.surveypoint.SurveyPointRepository;
+import app.project.welldataviewer.surveypoint.SurveyPointRequest;
+import app.project.welldataviewer.surveypoint.SurveyPointService;
 import app.project.welldataviewer.well.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,56 +21,55 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.NoSuchElementException;
 
 @Service
 public class ImportService {
-    private final WellRepository wellRepository;
-    private final DatasetRepository datasetRepository;
-    private final CurveRepository curveRepository;
-    private final SurveyPointRepository surveyPointRepository;
-    private final WellHeaderRepository wellHeaderRepository;
-    private final WellAttributeRepository wellAttributeRepository;
+    private final WellService wellService;
+    private final DatasetService datasetService;
+    private final CurveService curveService;
+    private final SurveyPointService surveyPointService;
+    private final WellHeaderService wellHeaderService;
+    private final WellAttributeService wellAttributeService;
     private final List<LogFileParser> parsers;
     private final ParsedLogMapper mapper;
 
 
-    public ImportService(WellRepository wellRepository,
-                         DatasetRepository datasetRepository,
-                         CurveRepository curveRepository,
-                         SurveyPointRepository surveyPointRepository,
+    public ImportService(WellService wellService,
+                         DatasetRepository datasetRepository, DatasetService datasetService,
                          WellHeaderRepository wellHeaderRepository,
                          WellAttributeRepository wellAttributeRepository,
                          List<LogFileParser> parsers,
-                         ParsedLogMapper mapper) {
-        this.wellRepository = wellRepository;
-        this.datasetRepository = datasetRepository;
-        this.curveRepository = curveRepository;
-        this.surveyPointRepository = surveyPointRepository;
-        this.wellHeaderRepository = wellHeaderRepository;
-        this.wellAttributeRepository = wellAttributeRepository;
+                         ParsedLogMapper mapper, CurveService curveService, SurveyPointService surveyPointService, WellHeaderService wellHeaderService, WellAttributeService wellAttributeService) {
+        this.wellService = wellService;
+        this.datasetService = datasetService;
+        this.surveyPointService = surveyPointService;
+        this.wellHeaderService = wellHeaderService;
+        this.wellAttributeService = wellAttributeService;
         this.parsers = parsers;
         this.mapper = mapper;
+        this.curveService = curveService;
     }
 
     @Transactional
     public ImportResult importFile(Long wellId, String fileName, InputStream in, DatasetType type) {
-        Well well = findWell(wellId);
+        Well well = wellService.findWell(wellId);
         ParsedLog log = findParser(fileName)
                 .parse(new InputStreamReader(in, StandardCharsets.UTF_8));
 
         List<String> warnings = mapper.checkWellName(log, well);
-        Dataset dataset = datasetRepository.save(mapper.toDataset(log, well, type, fileName));
-
-        int curveCount = saveData(log, dataset, type);
-        saveHeader(log, well, dataset);
+        Dataset dataset = datasetService.createDataset(new DatasetRequest(log, well,type,fileName));
+        //checks for types and saves correct
+        int curveCount = 0;
+        if(type.equals(DatasetType.SURVEY)){
+            surveyPointService.createSurveyPoint(new SurveyPointRequest(log, dataset,type));
+        }else{
+            curveCount = curveService.createCurves(new CurveRequest(log,dataset));
+        }
+        WellHeader header = wellHeaderService.createWellHeader(new WellHeaderRequest(log, well));
+        List<HeaderItem> unmapped = mapper.applyHeader(log, header);
+        wellAttributeService.createWellHeaderAttribute(new WellAttributeRequest(unmapped,well,dataset.getId()));
 
         return new ImportResult(dataset.getId(), curveCount, dataset.getSampleCount(), warnings);
-    }
-
-    private Well findWell(Long wellId) {
-        return wellRepository.findById(wellId)
-                .orElseThrow(() -> new ResourceNotFoundException("well " + wellId + " not found"));
     }
 
     private LogFileParser findParser(String fileName) {
@@ -73,24 +79,6 @@ public class ImportService {
             }
         }
         throw new LogParseException("unsupported file type: " + fileName);
-    }
-
-    private int saveData(ParsedLog log, Dataset dataset, DatasetType type) {
-        if (type == DatasetType.SURVEY) {
-            surveyPointRepository.saveAll(mapper.toSurveyPoints(log, dataset));
-            return 0;
-        }
-        List<Curve> curves = mapper.toCurves(log, dataset);
-        curveRepository.saveAll(curves);
-        return curves.size();
-    }
-
-    private void saveHeader(ParsedLog log, Well well, Dataset dataset) {
-        WellHeader header = wellHeaderRepository.findById(well.getId())
-                .orElseGet(() -> new WellHeader(well));
-        List<HeaderItem> unmapped = mapper.applyHeader(log, header);
-        wellHeaderRepository.save(header);
-        wellAttributeRepository.saveAll(mapper.toWellAttributes(unmapped, well, dataset.getId()));
     }
 
 

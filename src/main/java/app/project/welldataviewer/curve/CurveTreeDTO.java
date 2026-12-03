@@ -1,4 +1,4 @@
-package app.project.welldataviewer.dataset;
+package app.project.welldataviewer.curve;
 
 public record CurveTreeDTO(
         Long id,

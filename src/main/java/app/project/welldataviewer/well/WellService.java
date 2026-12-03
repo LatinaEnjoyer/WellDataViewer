@@ -6,7 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional
-class WellService {
+public class WellService {
 
     private final WellRepository wellRepository;
 
@@ -31,5 +31,9 @@ class WellService {
         well.updateMetaData(request.name());
 
         return WellMapper.toResponse(wellRepository.saveAndFlush(well));
+    }
+    public Well findWell(Long wellId) {
+        return wellRepository.findById(wellId)
+                .orElseThrow(() -> new ResourceNotFoundException("well " + wellId + " not found"));
     }
 }

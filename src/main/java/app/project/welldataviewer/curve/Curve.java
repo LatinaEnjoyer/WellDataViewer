@@ -1,5 +1,6 @@
-package app.project.welldataviewer.dataset;
+package app.project.welldataviewer.curve;
 
+import app.project.welldataviewer.dataset.Dataset;
 import jakarta.persistence.*;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;

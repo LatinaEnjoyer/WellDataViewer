@@ -1,4 +1,4 @@
-package app.project.welldataviewer.dataset;
+package app.project.welldataviewer.surveypoint;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
