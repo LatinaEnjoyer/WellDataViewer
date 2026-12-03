@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Well Data Viewer</title>
+    <link rel="stylesheet" href="css/well-list.css">
+</head>
+<body>
+<header>
+    <strong>Well Data Viewer</strong>
+    <button id="new-well-button">+ New well</button>
+    <button id="import-button">Import file</button>
+    <input id="import-input" type="file" accept=".las" hidden>
+</header>
+
+<aside>
+    <h2>Wells</h2>
+    <ul id="well-list"></ul>
+</aside>
+
+<main>
+    <h1 id="well-title">No well selected</h1>
+    <p id="message">Select a well or import a LAS file.</p>
+    <div id="plot"></div>
+</main>
+
+<script src="js/plotly-4.1.1.min.js"></script>
+<script src="js/well-list.js"></script>
+</body>
+</html>

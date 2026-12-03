@@ -1,0 +1,86 @@
+body {
+    display: grid;
+    grid-template: auto 1fr / 220px 1fr;
+    height: 100vh;
+    margin: 0;
+    background: #0f1115;
+    color: #e6e8ec;
+    font: 14px system-ui, sans-serif;
+}
+
+header {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-bottom: 1px solid #2a303b;
+}
+
+header strong {
+    margin-right: auto;
+}
+
+button {
+    padding: 6px 12px;
+    border: 1px solid #2a303b;
+    border-radius: 6px;
+    background: #1d222b;
+    color: inherit;
+    cursor: pointer;
+}
+
+aside {
+    padding: 12px;
+    border-right: 1px solid #2a303b;
+    overflow-y: auto;
+}
+
+aside h2, main h1 {
+    margin: 0 0 10px;
+    font-size: 15px;
+}
+
+ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.well {
+    width: 100%;
+    margin-bottom: 4px;
+    text-align: left;
+    border: none;
+    background: none;
+}
+
+.well.selected {
+    background: #1d2a42;
+}
+
+.curves label {
+    display: block;
+    padding: 3px 0 3px 12px;
+}
+
+.curves p {
+    margin: 4px 12px;
+    color: #8b93a1;
+    font-size: 12px;
+}
+
+main {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 16px;
+    min-width: 0;
+}
+
+#message {
+    color: #8b93a1;
+}
+
+#plot {
+    flex: 1;
+}
