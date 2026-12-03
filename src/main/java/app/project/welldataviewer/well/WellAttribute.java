@@ -18,19 +18,19 @@ public class WellAttribute {
     private String mnemonic;
     @Column(length = 30)
     private String unit;
-
-    private String value;
+    @Column(name = "value_item")
+    private String valueItem;
     private String description;
 
     protected WellAttribute() {
     }
 
-    public WellAttribute(Well well, Long datasetId, String mnemonic, String unit, String value, String description) {
+    public WellAttribute(Well well, Long datasetId, String mnemonic, String unit, String valueItem, String description) {
         this.well = well;
         this.datasetId = datasetId;
         this.mnemonic = mnemonic;
         this.unit = unit;
-        this.value = value;
+        this.valueItem = valueItem;
         this.description = description;
     }
 
@@ -54,8 +54,8 @@ public class WellAttribute {
         return unit;
     }
 
-    public String getValue() {
-        return value;
+    public String getValueItem() {
+        return valueItem;
     }
 
     public String getDescription() {
@@ -70,8 +70,8 @@ public class WellAttribute {
         this.unit = unit;
     }
 
-    public void setValue(String value) {
-        this.value = value;
+    public void setValueItem(String valueItem) {
+        this.valueItem = valueItem;
     }
 
     public void setDescription(String description) {
