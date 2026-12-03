@@ -1,6 +1,7 @@
 package app.project.welldataviewer.importer;
 
 import app.project.welldataviewer.dataset.*;
+import app.project.welldataviewer.exception.ResourceNotFoundException;
 import app.project.welldataviewer.parser.HeaderItem;
 import app.project.welldataviewer.parser.LogFileParser;
 import app.project.welldataviewer.parser.LogParseException;
@@ -62,7 +63,7 @@ public class ImportService {
 
     private Well findWell(Long wellId) {
         return wellRepository.findById(wellId)
-                .orElseThrow(() -> new NoSuchElementException("well " + wellId + " not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("well " + wellId + " not found"));
     }
 
     private LogFileParser findParser(String fileName) {
