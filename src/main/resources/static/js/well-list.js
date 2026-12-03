@@ -5,11 +5,12 @@ const plot = document.getElementById("plot");
 const importInput = document.getElementById("import-input");
 
 let wells = [];             // from GET /api/wells
-let selectedWellName = null;
+// ?well=<name> in the URL selects that well (used after creating a new well)
+let selectedWellName = new URLSearchParams(location.search).get("well");
 const logs = {};            // well name -> imported LAS data
 const visibleCurves = {};   // well name -> Set of curve mnemonics
 
-document.getElementById("add-well-button").onclick = addWell;
+document.getElementById("new-well-button").onclick = () => location.href = "js/create-well/create-well.html";
 document.getElementById("import-button").onclick = () => importInput.click();
 importInput.onchange = importFile;
 
@@ -29,23 +30,6 @@ function saveWell(name) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name })
     });
-}
-
-async function addWell() {
-    const name = prompt("Name of the new well:")?.trim();
-    if (!name) return;
-
-    const response = await saveWell(name);
-    if (response.status === 409) {
-        alert("A well with that name already exists.");
-        return;
-    }
-    if (!response.ok) {
-        alert("Could not save the well.");
-        return;
-    }
-    selectedWellName = name;
-    await loadWells();
 }
 
 // ---------- Import ----------
