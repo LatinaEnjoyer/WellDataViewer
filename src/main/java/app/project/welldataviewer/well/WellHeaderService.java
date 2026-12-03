@@ -3,6 +3,7 @@ package app.project.welldataviewer.well;
 import app.project.welldataviewer.importer.ParsedLogMapper;
 import app.project.welldataviewer.parser.HeaderItem;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -23,5 +24,10 @@ public class WellHeaderService {
         List<HeaderItem> unmapped = mapper.applyHeader(request.log(), header);
         wellHeaderRepository.save(header);
         return header;
+    }
+    // WellHeader uses the well's id as its own id
+    @Transactional
+    public void deleteForWell(Long wellId){
+        wellHeaderRepository.deleteById(wellId);
     }
 }

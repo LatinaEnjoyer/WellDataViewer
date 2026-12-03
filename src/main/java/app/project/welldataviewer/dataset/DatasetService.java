@@ -3,6 +3,7 @@ package app.project.welldataviewer.dataset;
 import app.project.welldataviewer.curve.CurveService;
 import app.project.welldataviewer.exception.ResourceNotFoundException;
 import app.project.welldataviewer.importer.ParsedLogMapper;
+import app.project.welldataviewer.surveypoint.SurveyPointService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,12 +14,14 @@ public class DatasetService {
     private final DatasetRepository datasetRepository;
     private final ParsedLogMapper mapper;
     private final CurveService curveService;
+    private final SurveyPointService surveyPointService;
 
     @Autowired
-    public DatasetService(DatasetRepository datasetRepository, ParsedLogMapper mapper, CurveService curveService) {
+    public DatasetService(DatasetRepository datasetRepository, ParsedLogMapper mapper, CurveService curveService, SurveyPointService surveyPointService) {
         this.datasetRepository = datasetRepository;
         this.mapper = mapper;
         this.curveService = curveService;
+        this.surveyPointService = surveyPointService;
     }
 
     public Dataset createDataset(DatasetRequest request) {
@@ -32,6 +35,7 @@ public class DatasetService {
             throw new ResourceNotFoundException("Dataset with id " + id + " not found");
         }
         curveService.deleteCurvesForDataset(id);
+        surveyPointService.deleteSurveyPointsForDataset(id);
         datasetRepository.deleteById(id);
     }
 
@@ -40,6 +44,7 @@ public class DatasetService {
     public void deleteDatasetsForWell(Long wellId) {
         for (Dataset dataset : datasetRepository.findAllByWell_Id(wellId)) {
             curveService.deleteCurvesForDataset(dataset.getId());
+            surveyPointService.deleteSurveyPointsForDataset(dataset.getId());
             datasetRepository.delete(dataset);
         }
     }
