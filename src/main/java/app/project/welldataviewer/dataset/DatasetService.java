@@ -42,7 +42,7 @@ public class DatasetService {
     // Called when a well is deleted
     @Transactional
     public void deleteDatasetsForWell(Long wellId) {
-        for (Dataset dataset : datasetRepository.findAllByWell_Id(wellId)) {
+        for (Dataset dataset : datasetRepository.findByWell_Id(wellId)) {
             curveService.deleteCurvesForDataset(dataset.getId());
             surveyPointService.deleteSurveyPointsForDataset(dataset.getId());
             datasetRepository.delete(dataset);

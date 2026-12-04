@@ -6,5 +6,5 @@ import java.util.List;
 
 public interface DatasetRepository extends JpaRepository<Dataset, Long> {
 
-    List<Dataset> findAllByWell_Id(Long wellId);
+    List<Dataset> findByWell_Id(Long wellId);
 }
