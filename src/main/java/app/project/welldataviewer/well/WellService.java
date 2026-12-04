@@ -8,6 +8,8 @@ import app.project.welldataviewer.zone.ZoneService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 @Transactional
 public class WellService {
@@ -32,6 +34,13 @@ public class WellService {
 
     }
 
+    @Transactional(readOnly = true)
+    List<WellListResponse> findAllWells() {
+        return wellRepository.findAll().stream()
+                .map(well -> new WellListResponse(well.id, well.name))
+                .toList();
+    }
+
     WellResponse create(WellRequest wellRequest) {
         // throws DataIntegrityViolationException if name is not unique.
         Well newWell = new Well(
@@ -50,7 +59,6 @@ public class WellService {
 
         return WellMapper.toResponse(wellRepository.saveAndFlush(well));
     }
-
 
     public Well findWell(Long wellId) {
         return wellRepository.findById(wellId)

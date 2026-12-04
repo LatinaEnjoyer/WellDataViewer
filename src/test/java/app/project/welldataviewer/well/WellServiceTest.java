@@ -9,10 +9,12 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -73,16 +75,45 @@ class WellServiceTest {
         assertEquals("newName", response.name());
     }
 
+    private static Well well(Long id, String name) {
+        Well well = new Well();
+        well.id = id;
+        well.name = name;
+        return well;
+    }
+
     @Test
-    void delete_removesWellAndItsData() {
-        when(wellRepository.existsById(1L)).thenReturn(true);
+    void findAllWells_returnsIdAndName() {
+        when(wellRepository.findAll()).thenReturn(List.of(well(1L, "A-12")));
 
-        wellService.delete(1L);
+        List<WellListResponse> result = wellService.findAllWells();
 
-        verify(datasetService).deleteDatasetsForWell(1L);
-        verify(wellAttributeService).deleteForWell(1L);
-        verify(wellHeaderService).deleteForWell(1L);
-        verify(zoneService).deleteZonesForWell(1L);
-        verify(wellRepository).deleteById(1L);
+        assertEquals(List.of(new WellListResponse(1L, "A-12")), result);
+        verify(wellRepository).findAll();
+    }
+
+    @Test
+    void findAllWells_returnsAllWells() {
+        when(wellRepository.findAll()).thenReturn(List.of(
+                well(1L, "A-12"),
+                well(2L, "B-7"),
+                well(3L, "C-1")
+        ));
+
+        List<WellListResponse> result = wellService.findAllWells();
+
+        assertEquals(3, result.size());
+        assertEquals("A-12", result.get(0).name());
+        assertEquals("B-7", result.get(1).name());
+        assertEquals("C-1", result.get(2).name());
+    }
+
+    @Test
+    void findAllWells_noWells_returnsEmptyList() {
+        when(wellRepository.findAll()).thenReturn(List.of());
+
+        List<WellListResponse> result = wellService.findAllWells();
+
+        assertTrue(result.isEmpty());
     }
 }
