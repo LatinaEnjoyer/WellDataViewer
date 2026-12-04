@@ -7,4 +7,6 @@ import java.util.List;
 public interface CurveRepository extends JpaRepository<Curve, Long> {
 
     List<Curve> findByDataset_Id(Long datasetId);
+
+    void deleteByDataset_Id(Long datasetId);
 }

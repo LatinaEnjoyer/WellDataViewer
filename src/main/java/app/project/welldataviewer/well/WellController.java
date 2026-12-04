@@ -38,4 +38,10 @@ class WellController {
     WellResponse updateWell(@PathVariable Long id, @RequestBody @Valid WellUpdateRequest request) {
         return wellService.update(id, request);
     }
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void deleteWell(@PathVariable Long id) {
+        wellService.delete(id);
+    }
+
 }
