@@ -23,11 +23,20 @@ public class ImportController {
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ImportResult> importFile(@PathVariable Long wellId,
                                                    @RequestParam("file") MultipartFile file,
-                                                   @RequestParam("type") DatasetType type) throws IOException {
+                                                   @RequestParam("type") DatasetType type,
+                                                   @RequestParam(value = "depthColumn", required = false) String depthColumn)
+            throws IOException {
+        String fileName = file.getOriginalFilename();
         try (InputStream in = file.getInputStream()) {
-            ImportResult result = importService.importFile(wellId, file.getOriginalFilename(), in, type);
+            ImportResult result = isCsv(fileName)
+                    ? importService.importCsv(wellId, fileName, in, type, depthColumn)
+                    : importService.importFile(wellId, fileName, in, type);
             return ResponseEntity.status(HttpStatus.CREATED).body(result);
         }
+    }
+
+    private boolean isCsv(String fileName) {
+        return fileName != null && fileName.toLowerCase().endsWith(".csv");
     }
 }
 
