@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Create Well</title>
+    <link rel="stylesheet" href="create-well.css">
+</head>
+<body>
+
+<main>
+    <a href="/well-list.html">← Back to wells</a>
+    <h1>Create well</h1>
+
+    <!-- Each input's name matches a field in the well header -->
+    <form id="create-well-form">
+        <label for="name">Name *</label>
+        <input id="name" name="name" type="text" maxlength="100" required autocomplete="off">
+
+        <fieldset>
+            <legend>Well header <span>(optional – fill in what you have)</span></legend>
+
+            <div class="grid">
+                <label>Field <input name="field" maxlength="255"></label>
+                <label>Company <input name="company" maxlength="255"></label>
+                <label>Country <input name="country" maxlength="255"></label>
+                <label>State <input name="state" maxlength="255"></label>
+                <label>Province <input name="province" maxlength="255"></label>
+                <label>County <input name="county" maxlength="255"></label>
+                <label>Location <input name="location" maxlength="255"></label>
+                <label>UWI <input name="uwi" maxlength="255"></label>
+                <label>API number <input name="apiNumber" maxlength="20"></label>
+                <label>License number <input name="licenseNumber" maxlength="255"></label>
+                <label>Section <input name="section" maxlength="255"></label>
+                <label>Township <input name="township" maxlength="255"></label>
+                <label>Range <input name="range" maxlength="255"></label>
+                <label>Permanent datum <input name="permanentDatum" maxlength="255"></label>
+                <label>Spud date <input name="spudDate" type="date"></label>
+                <label>Completion date <input name="completionDate" type="date"></label>
+            </div>
+
+            <label>Comment <textarea name="comment" rows="3"></textarea></label>
+        </fieldset>
+
+        <p id="message"></p>
+
+        <div class="actions">
+            <a href="/well-list.html">Cancel</a>
+            <button type="submit">Create well</button>
+        </div>
+    </form>
+</main>
+
+<script src="create-well.js"></script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+body {
+    margin: 0;
+    background: #0f1115;
+    color: #e6e8ec;
+    font: 14px system-ui, sans-serif;
+}
+
+main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 24px 16px;
+}
+
+a {
+    color: #8b93a1;
+}
+
+h1 {
+    font-size: 20px;
+    margin: 12px 0 20px;
+}
+
+label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    color: #8b93a1;
+    font-size: 12px;
+}
+
+input, textarea {
+    padding: 8px 10px;
+    border: 1px solid #2a303b;
+    border-radius: 6px;
+    background: #161a21;
+    color: #e6e8ec;
+    font: inherit;
+    color-scheme: dark;
+}
+
+#name {
+    width: 100%;
+    margin: 4px 0 20px;
+    box-sizing: border-box;
+}
+
+fieldset {
+    border: 1px solid #2a303b;
+    border-radius: 8px;
+    padding: 16px;
+}
+
+legend {
+    padding: 0 6px;
+}
+
+legend span {
+    color: #8b93a1;
+    font-size: 12px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 16px;
+}
+
+button {
+    padding: 8px 16px;
+    border: 1px solid #4c8dff;
+    border-radius: 6px;
+    background: #1f3a6b;
+    color: #e6e8ec;
+    font: inherit;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.5;
+}
+
+.error {
+    color: #ff6b6b;
+}
+
+.success {
+    color: #2dbe8c;
+}
