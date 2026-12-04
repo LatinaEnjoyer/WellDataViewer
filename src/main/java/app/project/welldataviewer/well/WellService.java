@@ -4,6 +4,8 @@ import app.project.welldataviewer.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 @Transactional
 public class WellService {
@@ -12,6 +14,13 @@ public class WellService {
 
     WellService(WellRepository wellRepository) {
         this.wellRepository = wellRepository;
+    }
+
+    @Transactional(readOnly = true)
+    List<WellListResponse> findAllWells() {
+        return wellRepository.findAll().stream()
+                .map(well -> new WellListResponse(well.id, well.name))
+                .toList();
     }
 
     WellResponse create(WellRequest wellRequest) {
@@ -32,6 +41,7 @@ public class WellService {
 
         return WellMapper.toResponse(wellRepository.saveAndFlush(well));
     }
+
     public Well findWell(Long wellId) {
         return wellRepository.findById(wellId)
                 .orElseThrow(() -> new ResourceNotFoundException("well " + wellId + " not found"));
