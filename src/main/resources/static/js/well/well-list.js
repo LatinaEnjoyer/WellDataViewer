@@ -3,7 +3,9 @@ const wellTitle = document.getElementById("well-title");
 const message = document.getElementById("message");
 const plot = document.getElementById("plot");
 const importInput = document.getElementById("import-input");
+const importButton = document.getElementById("import-button");
 
+let selectedWellId = null;
 let wells = [];                     // GET /api/wells -> [{ id, name }]
 const datasetsByWell = {};          // well id -> datasets, loaded when the well is opened
 const curvesByDataset = {};         // dataset id -> { depths, depthUnit, nullValue, curves }, loaded when the dataset is opened
@@ -14,9 +16,8 @@ let selectedDatasetId = null;
 let selectedTitle = null;
 // ?well=<name> in the URL opens that well (used after creating a new well)
 const wellNameFromUrl = new URLSearchParams(location.search).get("well");
-
+importButton.onclick = () => importInput.click();
 document.getElementById("new-well-button").onclick = () => location.href = "/create-well.html";
-document.getElementById("import-button").onclick = () => importInput.click();
 importInput.onchange = importFile;
 
 loadWells();
@@ -56,17 +57,11 @@ async function loadCurves(datasetId) {
     visibleCurveIds[datasetId] = new Set(data.curves.slice(0, 3).map(curve => curve.id));
 }
 
-function saveWell(name) {
-    return fetch("/api/well/create", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name })
-    });
-}
 
 // ---------- Folders ----------
 
 async function toggleWell(well) {
+    selectedWellId = well.id;
     if (openWellIds.has(well.id)) {
         openWellIds.delete(well.id);
         render();
@@ -90,6 +85,7 @@ async function toggleDataset(well, dataset) {
         return;
     }
     openDatasetIds.add(dataset.id);
+    selectedWellId = well.id;
     selectedDatasetId = dataset.id;
     selectedTitle = `${well.name} / ${dataset.name}`;
     render();                               // shows "Loading…" until the curves arrive
@@ -107,22 +103,21 @@ async function toggleDataset(well, dataset) {
 async function importFile() {
     const file = importInput.files[0];
     importInput.value = "";
-    if (!file) return;
-
-    const wellName = readWellName(await file.text());
-    await saveWell(wellName);               // 409 just means the well already exists
-    wells = await getJson("/api/wells");
-    const well = wells.find(candidate => candidate.name === wellName);
+    const well = wells.find(candidate => candidate.id === selectedWellId);
+    if (!file || !well) return;
 
     const form = new FormData();
     form.append("file", file);
     form.append("type", "LOG");
     const response = await fetch(`/api/wells/${well.id}/datasets`, { method: "POST", body: form });
     if (!response.ok) {
-        alert(`Could not import ${file.name}.`);
+        alert(`Could not import ${file.name} into ${well.name}.`);
         return;
     }
     const result = await response.json();
+    if (result.warnings.length > 0) {
+        alert(`Imported with warnings:\n${result.warnings.join("\n")}`);
+    }
 
     delete datasetsByWell[well.id];         // reload so the new dataset shows up
     openWellIds.add(well.id);
@@ -131,17 +126,18 @@ async function importFile() {
     await toggleDataset(well, dataset);
 }
 
-// Reads the WELL value from the ~W section: "WELL.   RIGS-1  : WELL NAME"
-function readWellName(text) {
-    const match = text.match(/^\s*WELL\s*\.\S*\s+(.*?)\s*:/m);
-    return match?.[1] || "Unnamed well";
-}
-
 // ---------- Page ----------
 
 function render() {
     renderTree();
+    renderImportButton();
     renderPlot();
+}
+function renderImportButton() {
+    const well = wells.find(candidate => candidate.id === selectedWellId);
+    importButton.disabled = !well;
+    importButton.textContent = well ? `Import into ${well.name}` : "Import file";
+    importButton.title = well ? "" : "Select a well first";
 }
 
 function renderTree() {
@@ -153,7 +149,9 @@ function renderTree() {
     for (const well of wells) {
         const item = document.createElement("li");
         const isOpen = openWellIds.has(well.id);
-        item.append(folderButton(well.name, isOpen, "well", () => toggleWell(well)));
+        const wellButton = folderButton(well.name, isOpen, "well", () => toggleWell(well));
+        if (well.id === selectedWellId) wellButton.classList.add("selected");
+        item.append(wellButton);
         if (isOpen) item.append(createDatasetList(well));
         tree.append(item);
     }

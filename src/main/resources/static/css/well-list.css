@@ -60,7 +60,7 @@ ul {
     padding-left: 22px;
 }
 
-.dataset.selected {
+.well.selected, .dataset.selected {
     background: #1d2a42;
 }
 
@@ -88,4 +88,8 @@ main {
 
 #plot {
     flex: 1;
+}
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
