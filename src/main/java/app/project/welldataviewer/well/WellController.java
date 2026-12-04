@@ -4,25 +4,38 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
-@RequestMapping("/api/well")
+@RequestMapping("/api")
 class WellController {
 
     private final WellService wellService;
+    private final WellTreeService wellTreeService;
 
-    public WellController(WellService wellService) {
+    WellController(WellService wellService, WellTreeService wellTreeService) {
         this.wellService = wellService;
+        this.wellTreeService = wellTreeService;
     }
 
-    @PostMapping("/create")
+    @GetMapping("/wells")
+    List<WellListResponse> getWells() {
+        return wellService.findAllWells();
+    }
+
+    @GetMapping("/wells/tree")
+    List<WellTreeDTO> getWellTree() {
+        return wellTreeService.findWellTree();
+    }
+
+    @PostMapping("/well/create")
     @ResponseStatus(HttpStatus.CREATED)
-    WellResponse createWell(@RequestBody @Valid WellRequest wellWellWell) {
-        return wellService.create(wellWellWell);
+    WellResponse createWell(@RequestBody @Valid WellRequest wellRequest) {
+        return wellService.create(wellRequest);
     }
 
-    @PutMapping("/{id}")
+    @PutMapping("/well/{id}")
     WellResponse updateWell(@PathVariable Long id, @RequestBody @Valid WellUpdateRequest request) {
         return wellService.update(id, request);
     }
 }
-
