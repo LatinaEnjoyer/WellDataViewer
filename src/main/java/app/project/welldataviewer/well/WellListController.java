@@ -11,9 +11,11 @@ import java.util.List;
 class WellListController {
 
     private final WellListService wellListService;
+    private final WellTreeService wellTreeService;
 
-    WellListController(WellListService wellListService) {
+    WellListController(WellListService wellListService, WellTreeService wellTreeService) {
         this.wellListService = wellListService;
+        this.wellTreeService = wellTreeService;
     }
 
     @GetMapping
@@ -21,5 +23,8 @@ class WellListController {
         return wellListService.findAllWells();
     }
 
-
+    @GetMapping("/tree")
+    List<WellTreeDTO> getWellTree() {
+        return wellTreeService.findWellTree();
+    }
 }
