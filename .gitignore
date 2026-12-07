@@ -35,3 +35,5 @@ build/
 
 ###Secrets###
 .env
+
+/src/test/resources/las/rigs-1_cnlldlngt.las

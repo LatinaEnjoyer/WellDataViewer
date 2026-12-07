@@ -32,9 +32,10 @@ public class LasParserTest {
     }
     @Test
     void parsesWrappedWellData() {
-        ParsedLog log = parseFile("rigs-1_cnlldlngt.las");
+        ParsedLog log = parseFile("rigs-1-wrapped-sample.las");
         int rows = log.values()[0].length;
 
+        assertEquals(2, rows);
         assertEquals(25, log.curves().size());
         assertEquals(25, log.values().length);
         for (double[] curve : log.values()){
@@ -42,6 +43,7 @@ public class LasParserTest {
         }
         //checking first depth value
         assertEquals(459.5, log.values()[0][0], 1e-9);
+        assertEquals(460.0, log.values()[0][1], 1e-9);
     }
     @Test
     void parsesSurveyWellData() {
