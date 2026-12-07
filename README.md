@@ -2,13 +2,14 @@
 
 ## Container releases
 
-Publish a GitHub Release from the desired commit on `main` and use a tag in the
-form `vMAJOR.MINOR.PATCH`, such as `v1.0.0`. GitHub Actions builds that commit
-and publishes `ghcr.io/latinaenjoyer/welldataviewer:v1.0.0`.
+Choose the next package version in [`VERSION`](VERSION) and merge the change to
+`main`. Use a new `vMAJOR.MINOR.PATCH` version for each release, for example
+`v1.0.1` for a bug fix, `v1.1.0` for a backward-compatible feature, or `v2.0.0`
+for a breaking change. The first merge adding the file publishes
+`ghcr.io/latinaenjoyer/welldataviewer:v1.0.0`.
 
-Production deploys run on pushes to `main` or when CD is triggered manually.
-Those runs publish `latest` and a commit-SHA tag. Publishing a GitHub Release
-only publishes its versioned image.
+CD publishes `latest` and a commit-SHA tag on every deploy. A push to `main`
+that adds or changes the version also tags that same image with the version.
 
 ## Naming conventions
 
