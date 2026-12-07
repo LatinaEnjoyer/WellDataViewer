@@ -1,5 +1,15 @@
 # Well Data Viewer
 
+## Container releases
+
+Publish a GitHub Release from the desired commit on `main` and use a tag in the
+form `vMAJOR.MINOR.PATCH`, such as `v1.0.0`. GitHub Actions builds that commit
+and publishes `ghcr.io/latinaenjoyer/welldataviewer:v1.0.0`.
+
+Production deploys run on pushes to `main` or when CD is triggered manually.
+Those runs publish `latest` and a commit-SHA tag. Publishing a GitHub Release
+only publishes its versioned image.
+
 ## Naming conventions
 
 Everything in English. Use full words over abbreviations (`curveName`, not `crvNm`). Domain abbreviations are fine (`las`, `gr`, `md`).
