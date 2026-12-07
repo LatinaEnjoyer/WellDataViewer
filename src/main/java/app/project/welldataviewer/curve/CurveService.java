@@ -29,4 +29,12 @@ public class CurveService {
     public void deleteCurvesForDataset(Long datasetId) {
         curveRepository.deleteByDataset_Id(datasetId);
     }
+    @Transactional(readOnly = true)
+    public List<CurveDataDTO> findCurveData(Long datasetId) {
+        return curveRepository.findByDataset_Id(datasetId).stream()
+                .map(curve -> new CurveDataDTO(curve.getId(), curve.getMnemonic(), curve.getUnit(),
+                        curve.getDescription(), curve.getCurveValues()))
+                .toList();
+    }
+
 }

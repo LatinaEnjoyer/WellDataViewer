@@ -8,6 +8,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 public class DatasetService {
 
@@ -47,5 +49,20 @@ public class DatasetService {
             surveyPointService.deleteSurveyPointsForDataset(dataset.getId());
             datasetRepository.delete(dataset);
         }
+    }
+    @Transactional(readOnly = true)
+    public List<DatasetSummaryDTO> findByWell(Long wellId) {
+        return datasetRepository.findByWell_Id(wellId).stream()
+                .map(dataset -> new DatasetSummaryDTO(dataset.getId(), dataset.getName(), dataset.getType(),
+                        dataset.getDepthUnit(), dataset.getSampleCount()))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public DatasetCurvesDTO findCurves(Long datasetId) {
+        Dataset dataset = datasetRepository.findById(datasetId)
+                .orElseThrow(() -> new ResourceNotFoundException("Dataset with id " + datasetId + " not found"));
+        return new DatasetCurvesDTO(dataset.getId(), dataset.getDepthUnit(), dataset.getNullValue(),
+                dataset.getDepths(), curveService.findCurveData(datasetId));
     }
 }

@@ -47,25 +47,30 @@ ul {
     padding: 0;
 }
 
-.well {
+.well, .dataset {
+    display: block;
     width: 100%;
-    margin-bottom: 4px;
+    margin-bottom: 2px;
     text-align: left;
     border: none;
     background: none;
 }
 
-.well.selected {
+.dataset {
+    padding-left: 22px;
+}
+
+.well.selected, .dataset.selected {
     background: #1d2a42;
 }
 
 .curves label {
     display: block;
-    padding: 3px 0 3px 12px;
+    padding: 3px 0 3px 36px;
 }
 
-.curves p {
-    margin: 4px 12px;
+.hint {
+    margin: 4px 0 4px 24px;
     color: #8b93a1;
     font-size: 12px;
 }
@@ -83,4 +88,8 @@ main {
 
 #plot {
     flex: 1;
+}
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
