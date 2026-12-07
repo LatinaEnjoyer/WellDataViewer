@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Upload CSV</title>
+</head>
+<body>
+<h1>Upload CSV</h1>
+
+<form id="csv-upload-form">
+    <h2>1. Choose well and file</h2>
+    <label for="well-select">Well</label>
+    <select id="well-select" required></select>
+
+    <label for="csv-file">CSV file</label>
+    <input id="csv-file" type="file" accept=".csv" required>
+
+    <section id="preview-section" hidden>
+        <h2>2. Preview</h2>
+        <p id="preview-info"></p>
+        <table>
+            <thead id="preview-head"></thead>
+            <tbody id="preview-body"></tbody>
+        </table>
+
+        <h2>3. Choose depth column and import</h2>
+        <label for="depth-select">Depth column</label>
+        <select id="depth-select" required></select>
+
+        <button id="import-button" type="submit">Import</button>
+    </section>
+</form>
+
+<p id="message"></p>
+
+<script src="csv-upload.js"></script>
+</body>
+</html>

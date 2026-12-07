@@ -1,5 +1,16 @@
 # Well Data Viewer
 
+## Container releases
+
+Choose the next package version in [`VERSION`](VERSION) and merge the change to
+`main`. Use a new `vMAJOR.MINOR.PATCH` version for each release, for example
+`v1.0.1` for a bug fix, `v1.1.0` for a backward-compatible feature, or `v2.0.0`
+for a breaking change. The first merge adding the file publishes
+`ghcr.io/latinaenjoyer/welldataviewer:v1.0.0`.
+
+CD publishes `latest` and a commit-SHA tag on every deploy. A push to `main`
+that adds or changes the version also tags that same image with the version.
+
 ## Naming conventions
 
 Everything in English. Use full words over abbreviations (`curveName`, not `crvNm`). Domain abbreviations are fine (`las`, `gr`, `md`).
