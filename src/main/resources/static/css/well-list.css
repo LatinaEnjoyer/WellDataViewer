@@ -93,3 +93,18 @@ button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
 }
+#plot .modebar-container {
+    top: auto !important;
+    bottom: 0;
+}
+
+#curve-header { margin-left: 60px; }
+.curve-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 3px 6px;
+    font-size: 11px;
+    border: 1px solid #2a303b;
+    border-bottom-width: 2px;
+}
+.curve-row span:nth-child(2) { color: #e6e8eb; }

@@ -4,6 +4,8 @@ const message = document.getElementById("message");
 const plot = document.getElementById("plot");
 const importInput = document.getElementById("import-input");
 const importButton = document.getElementById("import-button");
+const overlayButton = document.getElementById("overlay-button");
+const curveHeader = document.getElementById("curve-header");
 
 let selectedWellId = null;
 let wells = [];                     // GET /api/wells -> [{ id, name }]
@@ -14,11 +16,19 @@ const openDatasetIds = new Set();
 const visibleCurveIds = {};         // dataset id -> Set of ticked curve ids
 let selectedDatasetId = null;
 let selectedTitle = null;
+let overlay = false;
 // ?well=<name> in the URL opens that well (used after creating a new well)
 const wellNameFromUrl = new URLSearchParams(location.search).get("well");
 importButton.onclick = () => importInput.click();
 document.getElementById("new-well-button").onclick = () => location.href = "/create-well.html";
 importInput.onchange = importFile;
+window.onresize = renderPlot;
+overlayButton.onclick = () => {
+    overlay = !overlay;
+    overlayButton.textContent = overlay ? "Separate tracks" :
+        "Overlay curves";
+    renderPlot();
+};
 
 loadWells();
 
@@ -217,6 +227,14 @@ function hint(text) {
     paragraph.textContent = text;
     return paragraph;
 }
+function headerRow(curve,[min,max],color){
+    const row = document.createElement("div");
+    row.className = "curve-row";
+    row.style.borderBottomColor = color;
+    const text = value => Object.assign(document.createElement("span"), {textContent: value});
+    row.append(text(+min.toPrecision(3)),text(`${curve.mnemonic} ${curve.unit ?? ""}`), text(+max.toPrecision(3)));
+    return row;
+}
 
 function renderPlot() {
     wellTitle.textContent = selectedTitle ?? "No dataset selected";
@@ -225,6 +243,7 @@ function renderPlot() {
 
     if (curves.length === 0) {
         Plotly.purge(plot);
+        curveHeader.replaceChildren();
         message.hidden = false;
         if (selectedDatasetId === null) message.textContent = "Open a well and pick a dataset.";
         else if (!data) message.textContent = "Loading curves…";
@@ -235,29 +254,41 @@ function renderPlot() {
 
     const clean = values => values.map(value => value === data.nullValue ? null : value);
 
-    // One track per curve, side by side, sharing the depth axis
+    const colors = ["#4cc9f0", "#f72585", "#ffd166", "#06d6a0", "#b388ff"];
+    const trackCount = overlay ? 1 : curves.length;
+    const trackPx = Math.min(500, (plot.clientWidth - 70) / trackCount);
     const trackWidth = 1 / curves.length;
+    //extra x axis in overlay mode
     const layout = {
         paper_bgcolor: "#0f1115",
         plot_bgcolor: "#161a21",
         font: { color: "#8b93a1" },
         showlegend: false,
         dragmode: "pan",
-        margin: { l: 60, r: 10, t: 50, b: 10 },
+        modebar: { bgcolor: "transparent", color: "#8b93a1", activecolor: "#e6e8eb" },
+        margin: { l: 60, r: 10, t: overlay ? 10 : 50, b: 40 },
+        width: 70 + trackCount * trackPx,
         yaxis: { autorange: "reversed", title: { text: `Depth (${data.depthUnit ?? "m"})` }, gridcolor: "#2a303b" }
     };
-
+    curveHeader.replaceChildren();
+    curveHeader.style.width = `${trackPx}px`;
     const traces = curves.map((curve, index) => {
         const axis = index === 0 ? "" : index + 1;
-        layout[`xaxis${axis}`] = {
-            domain: [index * trackWidth + 0.01, (index + 1) * trackWidth - 0.01],
-            side: "top",
-            title: { text: `${curve.mnemonic} (${curve.unit ?? ""})` },
-            gridcolor: "#2a303b",
-            fixedrange: true
-        };
-        return { x: clean(curve.values), y: data.depths, xaxis: `x${axis}`, mode: "lines", name: curve.mnemonic };
+        const color = colors[index % colors.length];
+        const x = clean(curve.values);
+        if (overlay) {
+            const numbers = x.filter(value => value !== null);
+            const range = [numbers.reduce((a, b) => Math.min(a, b), Infinity), numbers.reduce((a, b) => Math.max(a, b), -Infinity)];
+            curveHeader.append(headerRow(curve, range, color));
+            layout[`xaxis${axis}`] = { range, showticklabels: false, showgrid: index === 0, gridcolor: "#2a303b",
+                fixedrange: true, ...(index > 0 && { overlaying: "x" }) };
+        } else {
+            layout[`xaxis${axis}`] = { title: { text: `${curve.mnemonic} (${curve.unit ?? ""})` }, side: "top",
+                domain: [index * trackWidth + 0.01, (index + 1) * trackWidth - 0.01], gridcolor: "#2a303b", fixedrange: true };
+        }
+        return { x, y: data.depths, xaxis: `x${axis}`, mode: "lines", name: curve.mnemonic, line: { color } };
     });
 
     Plotly.react(plot, traces, layout, { scrollZoom: true, responsive: true });
 }
+
