@@ -26,8 +26,11 @@ public class DatasetController {
     }
 
     @GetMapping("/datasets/{id}/curves")
-    DatasetCurvesDTO getCurves(@PathVariable Long id) {
-        return datasetService.findCurves(id);
+    DatasetCurvesDTO getCurves(@PathVariable Long id,
+                               @RequestParam(required = false) Double from,
+                               @RequestParam(required = false) Double to,
+                               @RequestParam(required = false) Long zoneId) {
+        return datasetService.findCurves(id, from, to, zoneId);
     }
 
 }
