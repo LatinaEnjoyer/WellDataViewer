@@ -8,7 +8,8 @@ const importButton = document.getElementById("import-button");
 let selectedWellId = null;
 let wells = [];                     // GET /api/wells -> [{ id, name }]
 const datasetsByWell = {};          // well id -> datasets, loaded when the well is opened
-const curvesByDataset = {};         // dataset id -> { depths, depthUnit, nullValue, curves }, loaded when the dataset is opened
+const curvesByDataset = {};// dataset id -> { depths, depthUnit, nullValue, curves }, loaded when the dataset is opened
+const zonesByWell = {}; // well id -> zones, loaded when a dataset of the well is opened
 const openWellIds = new Set();
 const openDatasetIds = new Set();
 const visibleCurveIds = {};         // dataset id -> Set of ticked curve ids
@@ -56,6 +57,14 @@ async function loadCurves(datasetId) {
     curvesByDataset[datasetId] = data;
     visibleCurveIds[datasetId] = new Set(data.curves.slice(0, 3).map(curve => curve.id));
 }
+async function loadZones(wellId){
+    if (zonesByWell[wellId]) return;
+    try{
+        zonesByWell[wellId] = await getJson(`/api/wells/${wellId}/zones`);
+    } catch {
+        zonesByWell[wellId]=[];// the curves can still be shown without zones
+    }
+}
 
 
 // ---------- Folders ----------
@@ -90,7 +99,7 @@ async function toggleDataset(well, dataset) {
     selectedTitle = `${well.name} / ${dataset.name}`;
     render();                               // shows "Loading…" until the curves arrive
     try {
-        await loadCurves(dataset.id);
+        await Promise.all([loadCurves(dataset.id), loadZones(well.id)]);
     } catch {
         openDatasetIds.delete(dataset.id);
         alert(`Could not load the curves for ${dataset.name}.`);
@@ -218,6 +227,10 @@ function hint(text) {
     return paragraph;
 }
 
+function wellIdOfDataset(datasetId) {
+    return wells.find(well => datasetsByWell[well.id]?.some(dataset => dataset.id === datasetId))?.id;
+}
+
 function renderPlot() {
     wellTitle.textContent = selectedTitle ?? "No dataset selected";
     const data = curvesByDataset[selectedDatasetId];
@@ -258,6 +271,24 @@ function renderPlot() {
         };
         return { x: clean(curve.values), y: data.depths, xaxis: `x${axis}`, mode: "lines", name: curve.mnemonic };
     });
+
+    const zones = zonesByWell[wellIdOfDataset(selectedDatasetId)] ?? [];
+    layout.shapes = zones.map(zone => ({
+        type: "rect",
+            xref: "paper", x0: 0, x1: 1,
+            yref: "y", y0: zone.topDepth, y1: zone.bottomDepth,
+            fillcolor: zone.color,
+            opacity: 0.25,
+            line: { width: 0 },
+        layer: "below"
+    }));
+    layout.annotations = zones.map(zone => ({
+        xref: "paper", x: 0, xanchor: "left",
+        yref: "y", y: zone.topDepth, yanchor: "top",
+        text: zone.name,
+        showarrow: false,
+        font: { size: 11, color: "#e6e9ef" }
+    }));
 
     Plotly.react(plot, traces, layout, { scrollZoom: true, responsive: true });
 }
