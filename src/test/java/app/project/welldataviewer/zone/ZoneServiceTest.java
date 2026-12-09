@@ -187,4 +187,79 @@ class ZoneServiceTest {
         assertEquals("Sand A", zone.getName());
         assertEquals(WELL_ID, zone.getWellId());
     }
+
+    // ---------- Color ----------
+
+    @Test
+    void addZone_usesDefaultColorWhenColorIsMissing() {
+        when(wellRepository.existsById(WELL_ID)).thenReturn(true);
+        when(zoneRepository.save(any(Zone.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Zone zone = zoneService.addZone(WELL_ID, "Sand A", 1200, 1250);
+
+        assertEquals(Zone.DEFAULT_COLOR, zone.getColor());
+    }
+
+    @Test
+    void addZone_usesDefaultColorWhenColorIsBlank() {
+        when(wellRepository.existsById(WELL_ID)).thenReturn(true);
+        when(zoneRepository.save(any(Zone.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Zone zone = zoneService.addZone(WELL_ID, "Sand A", 1200, 1250, "  ");
+
+        assertEquals(Zone.DEFAULT_COLOR, zone.getColor());
+    }
+
+    @Test
+    void addZone_keepsOwnColor() {
+        when(wellRepository.existsById(WELL_ID)).thenReturn(true);
+        when(zoneRepository.save(any(Zone.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Zone zone = zoneService.addZone(WELL_ID, "Sand A", 1200, 1250, "#FF8800");
+
+        assertEquals("#FF8800", zone.getColor());
+    }
+
+    @Test
+    void addZone_throwsWhenColorIsInvalid() {
+        when(wellRepository.existsById(WELL_ID)).thenReturn(true);
+
+        assertThrows(IllegalArgumentException.class, () ->
+                zoneService.addZone(WELL_ID, "Sand A", 1200, 1250, "orange"));
+
+        verify(zoneRepository, never()).save(any());
+    }
+
+    @Test
+    void importZonesFromCsv_usesDefaultColorWhenFileHasNoColorColumn() throws IOException {
+        when(wellRepository.existsById(WELL_ID)).thenReturn(true);
+        saveAllReturnsInput();
+
+        List<Zone> zones = zoneService.importZonesFromCsv(WELL_ID, csv("name,top,bottom\nSand A,1200,1250\n"));
+
+        assertEquals(Zone.DEFAULT_COLOR, zones.get(0).getColor());
+    }
+
+    @Test
+    void importZonesFromCsv_readsColorAndFallsBackToDefaultForEmptyCell() throws IOException {
+        when(wellRepository.existsById(WELL_ID)).thenReturn(true);
+        saveAllReturnsInput();
+
+        List<Zone> zones = zoneService.importZonesFromCsv(WELL_ID,
+                csv("name,top,bottom,color\nSand A,1200,1250,#FFD700\nShale B,1250,1300,\n"));
+
+        assertEquals("#FFD700", zones.get(0).getColor());
+        assertEquals(Zone.DEFAULT_COLOR, zones.get(1).getColor());
+    }
+
+    @Test
+    void importZonesFromCsv_throwsWhenColorIsInvalid() {
+        when(wellRepository.existsById(WELL_ID)).thenReturn(true);
+
+        CsvParseException exception = assertThrows(CsvParseException.class, () ->
+                zoneService.importZonesFromCsv(WELL_ID, csv("name,top,bottom,color\nSand A,1200,1250,yellow\n")));
+
+        assertEquals(2, exception.getLineNumber());
+        verify(zoneRepository, never()).saveAll(any());
+    }
 }
