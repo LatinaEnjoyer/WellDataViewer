@@ -54,7 +54,7 @@ async function deleteWell() {
     if (!confirm(`Delete "${selectedWell.name}" and all its datasets and curves?`)) {
         return;
     }
-    const response = await fetch(`/api/well/${selectedWell.id}`, {method: "DELETE"});
+    const response = await fetch(`/api/${selectedWell.id}`, {method: "DELETE"});
 
     if (!response.ok) {
         showMessage(errorText(response.status), true);
