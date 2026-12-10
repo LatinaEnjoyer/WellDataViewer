@@ -108,3 +108,24 @@ button:disabled {
     border-bottom-width: 2px;
 }
 .curve-row span:nth-child(2) { color: #e6e8eb; }
+
+#histogram-panel {
+    margin-top: 12px;
+    padding-top: 8px;
+    border-top: 1px solid #2a303b;
+}
+.histogram-controls {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 6px;
+}
+.histogram-controls select, .histogram-controls input {
+    margin-left: 6px;
+    padding: 4px 6px;
+    border: 1px solid #2a303b;
+    border-radius: 6px;
+    background: #1d222b;
+    color: inherit;
+}
+.histogram-controls input { width: 70px; }
+#histogram { height: 260px; }
