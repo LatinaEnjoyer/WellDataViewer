@@ -108,3 +108,42 @@ button:disabled {
     border-bottom-width: 2px;
 }
 .curve-row span:nth-child(2) { color: #e6e8eb; }
+
+#crossplot-pickers {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 10px;
+}
+
+#crossplot-pickers[hidden] {
+    display: none;
+}
+
+#crossplot-pickers label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #8b93a1;
+}
+
+#crossplot-pickers select {
+    min-width: 160px;
+    padding: 6px 10px;
+    border: 1px solid #2a303b;
+    border-radius: 6px;
+    background: #1d222b;
+    color: #e6e8ec;
+    font: inherit;
+    cursor: pointer;
+}
+
+#crossplot-pickers select:hover,
+#crossplot-pickers select:focus {
+    border-color: #4cc9f0;
+    outline: none;
+}
+
+#crossplot-pickers option {
+    background: #1d222b;
+    color: #e6e8ec;
+}

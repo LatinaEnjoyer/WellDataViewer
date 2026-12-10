@@ -237,6 +237,8 @@ function headerRow(curve,[min,max],color){
 }
 
 function renderPlot() {
+    if (crossplot) { renderCrossPlot(); return;}
+
     wellTitle.textContent = selectedTitle ?? "No dataset selected";
     const data = curvesByDataset[selectedDatasetId];
     const curves = data ? data.curves.filter(curve => visibleCurveIds[selectedDatasetId].has(curve.id)) : [];
