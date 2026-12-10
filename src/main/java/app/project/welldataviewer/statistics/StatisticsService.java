@@ -1,6 +1,13 @@
 package app.project.welldataviewer.statistics;
 
+import app.project.welldataviewer.curve.Curve;
+import app.project.welldataviewer.curve.CurveRepository;
+import app.project.welldataviewer.dataset.Dataset;
+import app.project.welldataviewer.dataset.DepthRange;
+import app.project.welldataviewer.dataset.DepthRangeResolver;
+import app.project.welldataviewer.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -9,7 +16,30 @@ import java.util.List;
 @Service
 public class StatisticsService {
 
-    // Used to histogram
+    private final CurveRepository curveRepository;
+    private final DepthRangeResolver depthRangeResolver;
+
+    public StatisticsService(CurveRepository curveRepository, DepthRangeResolver depthRangeResolver) {
+        this.curveRepository = curveRepository;
+        this.depthRangeResolver = depthRangeResolver;
+    }
+
+    // Finds the curve and calculates statistics for its values.
+    // from/to or zoneId limit the values to a depth interval, the same way as the curve data endpoint.
+    @Transactional(readOnly = true)
+    public StatisticsDto getStatistics(Long curveId, Double from, Double to, Long zoneId) {
+        Curve curve = curveRepository.findById(curveId)
+                .orElseThrow(() -> new ResourceNotFoundException("Curve " + curveId + " not found"));
+        Dataset dataset = curve.getDataset();
+        DepthRange range = depthRangeResolver.resolve(dataset, from, to, zoneId);
+
+        if (range.isUnbounded()) {
+            return calculate(curve.getCurveValues());
+        }
+        List<Integer> indexes = range.indexesIn(dataset.getDepths());
+        return calculate(DepthRange.pick(curve.getCurveValues(), indexes));
+    }
+
     public StatisticsDto calculate(List<Double> values) {
         // Remove missing values (null)
         List<Double> numbers = new ArrayList<>();
@@ -56,20 +86,5 @@ public class StatisticsService {
         }
 
         return new StatisticsDto(count, min, max, mean, median, standardDeviation);
-    }
-
-    // Used by the crossplot: only depths where both curves have a value
-    public CrossplotStatisticsDto calculateCrossplot(List<Double> xValues, List<Double> yValues) {
-        List<Double> x = new ArrayList<>();
-        List<Double> y = new ArrayList<>();
-
-        for (int i = 0; i < xValues.size(); i++) {
-            if (xValues.get(i) != null && yValues.get(i) != null) {
-                x.add(xValues.get(i));
-                y.add(yValues.get(i));
-            }
-        }
-
-        return new CrossplotStatisticsDto(calculate(x), calculate(y));
     }
 }

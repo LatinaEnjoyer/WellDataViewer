@@ -47,9 +47,16 @@ ul {
     padding: 0;
 }
 
+.folder-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
 .well, .dataset {
-    display: block;
-    width: 100%;
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
     margin-bottom: 2px;
     text-align: left;
     border: none;
@@ -147,3 +154,23 @@ button:disabled {
     background: #1d222b;
     color: #e6e8ec;
 }
+#histogram-panel {
+    margin-top: 12px;
+    padding-top: 8px;
+    border-top: 1px solid #2a303b;
+}
+.histogram-controls {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 6px;
+}
+.histogram-controls select, .histogram-controls input {
+    margin-left: 6px;
+    padding: 4px 6px;
+    border: 1px solid #2a303b;
+    border-radius: 6px;
+    background: #1d222b;
+    color: inherit;
+}
+.histogram-controls input { width: 70px; }
+#histogram { height: 260px; }

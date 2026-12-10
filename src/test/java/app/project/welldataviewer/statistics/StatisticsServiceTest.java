@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 class StatisticsServiceTest {
 
-    private final StatisticsService statisticsService = new StatisticsService();
+    private final StatisticsService statisticsService = new StatisticsService(null, null);
 
     @Test
     void calculate_returnsCorrectStatisticsForKnownNumbers() {
@@ -60,18 +60,5 @@ class StatisticsServiceTest {
 
         assertEquals(0, result.count());
         assertNull(result.mean());
-    }
-
-    @Test
-    void calculateCrossplot_onlyUsesDepthsWhereBothCurvesHaveValues() {
-        List<Double> x = Arrays.asList(1.0, 2.0, 3.0);
-        List<Double> y = Arrays.asList(10.0, null, 30.0);
-
-        CrossplotStatisticsDto result = statisticsService.calculateCrossplot(x, y);
-
-        assertEquals(2, result.x().count());
-        assertEquals(2, result.y().count());
-        assertEquals(2.0, result.x().mean());
-        assertEquals(20.0, result.y().mean());
     }
 }

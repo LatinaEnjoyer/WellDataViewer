@@ -23,6 +23,6 @@ public class WellAttributeService {
     }
     @Transactional
     public void deleteForWell(Long wellId){
-        wellAttributeRepository.deleteById(wellId);
+        wellAttributeRepository.deleteByWell_Id(wellId);
     }
 }

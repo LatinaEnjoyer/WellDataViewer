@@ -6,11 +6,16 @@ const importInput = document.getElementById("import-input");
 const importButton = document.getElementById("import-button");
 const overlayButton = document.getElementById("overlay-button");
 const curveHeader = document.getElementById("curve-header");
+const histogramPanel = document.getElementById("histogram-panel");
+const histogramCurveSelect = document.getElementById("histogram-curve");
+const histogramBinsInput = document.getElementById("histogram-bins");
+const histogramPlot = document.getElementById("histogram");
 
 let selectedWellId = null;
 let wells = [];                     // GET /api/wells -> [{ id, name }]
 const datasetsByWell = {};          // well id -> datasets, loaded when the well is opened
-const curvesByDataset = {};         // dataset id -> { depths, depthUnit, nullValue, curves }, loaded when the dataset is opened
+const curvesByDataset = {};// dataset id -> { depths, depthUnit, nullValue, curves }, loaded when the dataset is opened
+const zonesByWell = {}; // well id -> zones, loaded when a dataset of the well is opened
 const openWellIds = new Set();
 const openDatasetIds = new Set();
 const visibleCurveIds = {};         // dataset id -> Set of ticked curve ids
@@ -29,8 +34,11 @@ overlayButton.onclick = () => {
         "Overlay curves";
     renderPlot();
 };
+histogramCurveSelect.onchange = renderHistogram;
+histogramBinsInput.oninput = renderHistogram;
 
 loadWells();
+
 
 // ---------- Server ----------
 
@@ -66,6 +74,14 @@ async function loadCurves(datasetId) {
     curvesByDataset[datasetId] = data;
     visibleCurveIds[datasetId] = new Set(data.curves.slice(0, 3).map(curve => curve.id));
 }
+async function loadZones(wellId){
+    if (zonesByWell[wellId]) return;
+    try{
+        zonesByWell[wellId] = await getJson(`/api/wells/${wellId}/zones`);
+    } catch {
+        zonesByWell[wellId]=[];// the curves can still be shown without zones
+    }
+}
 
 
 // ---------- Folders ----------
@@ -100,12 +116,62 @@ async function toggleDataset(well, dataset) {
     selectedTitle = `${well.name} / ${dataset.name}`;
     render();                               // shows "Loading…" until the curves arrive
     try {
-        await loadCurves(dataset.id);
+        await Promise.all([loadCurves(dataset.id), loadZones(well.id)]);
     } catch {
         openDatasetIds.delete(dataset.id);
         alert(`Could not load the curves for ${dataset.name}.`);
     }
     render();
+}
+
+async function deleteWell(well, button) {
+    if (!confirm(`Delete "${well.name}" and all its datasets and curves?`)) return;
+    if (!await requestDeletion(`/api/${well.id}`, well.name, button)) return;
+
+    for (const dataset of datasetsByWell[well.id] ?? []) {
+        clearDataset(dataset.id);
+    }
+    delete datasetsByWell[well.id];
+    delete zonesByWell[well.id];
+    openWellIds.delete(well.id);
+    wells = wells.filter(candidate => candidate.id !== well.id);
+    if (selectedWellId === well.id) selectedWellId = null;
+    render();
+}
+
+async function deleteDataset(well, dataset, button) {
+    if (!confirm(`Delete "${dataset.name}" and all its curves?`)) return;
+    if (!await requestDeletion(`/api/datasets/${dataset.id}`, dataset.name, button)) return;
+
+    const datasets = datasetsByWell[well.id];
+    if (datasets) {
+        datasetsByWell[well.id] = datasets.filter(candidate => candidate.id !== dataset.id);
+    }
+    clearDataset(dataset.id);
+    render();
+}
+
+async function requestDeletion(url, name, button) {
+    button.disabled = true;
+    try {
+        const response = await fetch(url, { method: "DELETE" });
+        if (!response.ok) throw new Error(`Delete returned ${response.status}`);
+        return true;
+    } catch {
+        button.disabled = false;
+        alert(`Could not delete ${name}.`);
+        return false;
+    }
+}
+
+function clearDataset(datasetId) {
+    openDatasetIds.delete(datasetId);
+    delete curvesByDataset[datasetId];
+    delete visibleCurveIds[datasetId];
+    if (selectedDatasetId === datasetId) {
+        selectedDatasetId = null;
+        selectedTitle = null;
+    }
 }
 
 // ---------- Import ----------
@@ -142,6 +208,8 @@ function render() {
     renderTree();
     renderImportButton();
     renderPlot();
+    renderHistogram();
+
 }
 function renderImportButton() {
     const well = wells.find(candidate => candidate.id === selectedWellId);
@@ -161,7 +229,7 @@ function renderTree() {
         const isOpen = openWellIds.has(well.id);
         const wellButton = folderButton(well.name, isOpen, "well", () => toggleWell(well));
         if (well.id === selectedWellId) wellButton.classList.add("selected");
-        item.append(wellButton);
+        item.append(folderRow(wellButton, `Delete well ${well.name}`, button => deleteWell(well, button)));
         if (isOpen) item.append(createDatasetList(well));
         tree.append(item);
     }
@@ -178,7 +246,8 @@ function createDatasetList(well) {
         const isOpen = openDatasetIds.has(dataset.id);
         const button = folderButton(dataset.name, isOpen, "dataset", () => toggleDataset(well, dataset));
         if (dataset.id === selectedDatasetId) button.classList.add("selected");
-        item.append(button);
+        item.append(folderRow(button, `Delete dataset ${dataset.name}`, deleteButton =>
+            deleteDataset(well, dataset, deleteButton)));
         if (isOpen) item.append(createCurveList(dataset.id));
         list.append(item);
     }
@@ -213,6 +282,19 @@ function createCurveList(datasetId) {
     return box;
 }
 
+function folderRow(folderButton, deleteLabel, onDelete) {
+    const row = document.createElement("div");
+    row.className = "folder-row";
+
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.textContent = "Delete";
+    deleteButton.setAttribute("aria-label", deleteLabel);
+    deleteButton.onclick = () => onDelete(deleteButton);
+    row.append(folderButton, deleteButton);
+    return row;
+}
+
 function folderButton(text, isOpen, className, onClick) {
     const button = document.createElement("button");
     button.className = className;
@@ -234,6 +316,25 @@ function headerRow(curve,[min,max],color){
     const text = value => Object.assign(document.createElement("span"), {textContent: value});
     row.append(text(+min.toPrecision(3)),text(`${curve.mnemonic} ${curve.unit ?? ""}`), text(+max.toPrecision(3)));
     return row;
+}
+
+function wellIdOfDataset(datasetId) {
+    return wells.find(well => datasetsByWell[well.id]?.some(dataset => dataset.id === datasetId))?.id;
+}
+
+// Plotly settings that always show the download button and give the PNG a readable name
+function downloadOptions(...nameParts) {
+    return {
+        displayModeBar: true,
+        displaylogo: false,
+        toImageButtonOptions: {format: "png", filename: fileName(...nameParts), scale: 2}
+    };
+}
+// Turns e.g. "Test / RRS-SYN-0001 (1)" and "log-plot" into "Test-RRS-SYN-0001-1_log-plot"
+function fileName(...parts) {
+    return parts
+        .map(part => part.replace(/[^\p{L}\p{N}_-]+/gu, "-").replace(/^-+|-+$/g, ""))
+        .join("_");
 }
 
 function renderPlot() {
@@ -291,6 +392,79 @@ function renderPlot() {
         return { x, y: data.depths, xaxis: `x${axis}`, mode: "lines", name: curve.mnemonic, line: { color } };
     });
 
-    Plotly.react(plot, traces, layout, { scrollZoom: true, responsive: true });
+    const zones = zonesByWell[wellIdOfDataset(selectedDatasetId)] ?? [];
+    layout.shapes = zones.map(zone => ({
+        type: "rect",
+            xref: "paper", x0: 0, x1: 1,
+            yref: "y", y0: zone.topDepth, y1: zone.bottomDepth,
+            fillcolor: zone.color,
+            opacity: 0.25,
+            line: { width: 0 },
+        layer: "below"
+    }));
+    layout.annotations = zones.map(zone => ({
+        xref: "paper", x: 0, xanchor: "left",
+        yref: "y", y: zone.topDepth, yanchor: "top",
+        text: zone.name,
+        showarrow: false,
+        font: { size: 11, color: "#e6e9ef" }
+    }));
+
+    Plotly.react(plot, traces, layout, {
+        scrollZoom: true, responsive: true, ...downloadOptions(selectedTitle, "log-plot" )});
+}
+// ---------- Histogram ----------
+
+let histogramDatasetId = null;  // the dataset the curve dropdown was filled for
+
+function renderHistogram(){
+    const data = curvesByDataset[selectedDatasetId];
+    if (!data || data.curves.length === 0) {
+        histogramPanel.hidden = true;
+        Plotly.purge(histogramPlot);
+        return;
+    }
+    histogramPanel.hidden = false;
+    fillHistogramCurveSelect(selectedDatasetId, data.curves);
+
+    const curve = data.curves.find(candidate => String(candidate.id)=== histogramCurveSelect.value);
+    const values = curve.values.filter(value => value !== null && value !== data.nullValue);
+    if (values.length === 0){
+        Plotly.purge(histogramPlot);
+        return;
+    }
+
+    // Exact bin count: Plotly's nbinsx is only a maximum, so the bins are set by hand
+    const binCount = Math.min(200, Math.max(1, Math.round(Number(histogramBinsInput.value))|| 20));
+    const min = values.reduce((a,b)=> Math.min(a,b), Infinity);
+    const max = values.reduce((a,b)=> Math.max(a,b), -Infinity);
+    const size = max > min ? (max -min) /binCount * 1.000001 : 1; // tiny extra so max lands in the last bin
+
+    const trace = {
+        type: "histogram",
+        x: values,
+        xbins: { start: min, end: min + size * binCount, size },
+        marker: { color: "#4cc9f0", line: { color: "#0f1115", width: 1 } }
+    };
+    const layout ={
+        paper_bgcolor: "#0f1115",
+        plot_bgcolor: "#161a21",
+        font: { color: "#8b93a1" },
+        margin: { l: 60, r: 10, t: 10, b: 45 },
+        bargap: 0.02,
+        xaxis: { title: { text: `${curve.mnemonic} (${curve.unit ?? ""})` }, gridcolor: "#2a303b" },
+        yaxis: { title: { text: "Count" }, gridcolor: "#2a303b" }
+    };
+    Plotly.react(histogramPlot,  [trace], layout, {
+        responsive: true, ...downloadOptions(selectedTitle, curve.mnemonic, "histogram")});
+
+
+    // Rebuilds the dropdown only when another dataset is shown, so the user's choice is kept
+    function fillHistogramCurveSelect(datasetId, curves){
+        if (histogramDatasetId === datasetId) return;
+        histogramDatasetId = datasetId;
+        histogramCurveSelect.replaceChildren(
+            ...curves.map(curve => new Option(`${curve.mnemonic} (${curve.unit ?? ""})`, curve.id)));
+    }
 }
 

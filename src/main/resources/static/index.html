@@ -26,7 +26,19 @@
     <p id="message">Select a well or import a LAS file.</p>
     <div id="curve-header"></div>
     <div id="plot"></div>
+
+    <section id="histogram-panel" hidden>
+    <div class="histogram-controls">
+        <label>Curve <select id="histogram-curve"></select></label>
+        <label>Bins <input id="histogram-bins" type="number" min="1" max="200" value="20"></label>
+    </div>
+    <div id="histogram"></div>
+</section>
+
 </main>
+
+
+
 
 <script src="js/plotly-4.1.1.min.js"></script>
 <script src="js/well/well-list.js"></script>
