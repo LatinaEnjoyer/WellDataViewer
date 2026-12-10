@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 class StatisticsServiceTest {
 
-    private final StatisticsService statisticsService = new StatisticsService(null);
+    private final StatisticsService statisticsService = new StatisticsService(null, null);
 
     @Test
     void calculate_returnsCorrectStatisticsForKnownNumbers() {

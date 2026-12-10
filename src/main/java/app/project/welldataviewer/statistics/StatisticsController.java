@@ -13,9 +13,12 @@ class StatisticsController {
         this.statisticsService = statisticsService;
     }
 
-    // GET /api/stats?curveId=5
+    // GET /api/stats?curveId=5, optionally with &from=1200&to=1400 or &zoneId=3
     @GetMapping("/api/stats")
-    StatisticsDto getStatistics(@RequestParam Long curveId) {
-        return statisticsService.getStatistics(curveId);
+    StatisticsDto getStatistics(@RequestParam Long curveId,
+                                @RequestParam(required = false) Double from,
+                                @RequestParam(required = false) Double to,
+                                @RequestParam(required = false) Long zoneId) {
+        return statisticsService.getStatistics(curveId, from, to, zoneId);
     }
 }
