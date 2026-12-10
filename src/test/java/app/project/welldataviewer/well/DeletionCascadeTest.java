@@ -5,6 +5,7 @@ import app.project.welldataviewer.curve.CurveService;
 import app.project.welldataviewer.dataset.Dataset;
 import app.project.welldataviewer.dataset.DatasetRepository;
 import app.project.welldataviewer.dataset.DatasetService;
+import app.project.welldataviewer.dataset.DepthRangeResolver;
 import app.project.welldataviewer.importer.ParsedLogMapper;
 import app.project.welldataviewer.surveypoint.SurveyPointService;
 import app.project.welldataviewer.zone.ZoneRepository;
@@ -52,7 +53,7 @@ class DeletionCascadeTest {
     void setUp() {
         CurveService curveService = new CurveService(curveRepository, mapper);
         datasetService = new DatasetService(
-                datasetRepository, mapper, curveService, surveyPointService, zoneRepository);
+                datasetRepository, mapper, curveService, surveyPointService, new DepthRangeResolver(zoneRepository));
         wellService = new WellService(
                 wellRepository, datasetRepository, zoneRepository, datasetService,
                 zoneService, wellHeaderService, wellAttributeService);
