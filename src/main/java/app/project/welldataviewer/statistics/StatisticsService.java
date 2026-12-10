@@ -87,4 +87,59 @@ public class StatisticsService {
 
         return new StatisticsDto(count, min, max, mean, median, standardDeviation);
     }
+
+
+    // Fits the straight line y = slope * x + intercept that lies closest to the points (least squares).
+    // x and y belong together pair by pair (same depth). Pairs with a missing value are skipped.
+    public RegressionDto calculateRegression(List<Double> xValues,List<Double> yValues) {
+        if (xValues.size() != yValues.size()){
+            throw new IllegalArgumentException(
+                    "x and y must have the same number of values (" +xValues.size() + " and " +  yValues.size() + ")");
+        }
+        List<double[]> points = new ArrayList<>();
+        for (int i = 0; i < xValues.size(); i++) {
+            Double x = xValues.get(i);
+            Double y = yValues.get(i);
+            if (x != null && y != null){
+                points.add(new double[]{x, y});
+            }
+        }
+
+        // A line needs at least two points
+        int count = points.size();
+        if (count < 2){
+            return new RegressionDto(count, null, null, null);
+        }
+        // Means
+        double sumX = 0;
+        double sumY = 0;
+        for (double[] point : points) {
+            sumX += point[0];
+            sumY += point[1];
+        }
+        double meanX = sumX / count;
+        double meanY = sumY / count;
+
+        // How much x and y vary, alone and together
+        double sxx = 0;
+        double syy = 0;
+        double sxy = 0;
+        for (double[] point : points) {
+            double dx = point[0] - meanX;
+            double dy = point[1] - meanY;
+            sxx += dx * dx;
+            syy += dy * dy;
+            sxy += dx * dy;
+        }
+        if (sxx == 0){
+            return new RegressionDto(count, null, null, null);
+        }
+
+        double slope = sxy / sxx;
+        double intercept = meanY - slope * meanX;
+        // All y values are the same: R^2 is undefined (0/0)
+        Double rSquared = syy == 0 ? null : (sxy * sxy) / (sxx * syy);
+
+        return new RegressionDto( count,slope,intercept,rSquared);
+    }
 }
