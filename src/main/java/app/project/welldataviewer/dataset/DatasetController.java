@@ -1,6 +1,9 @@
 package app.project.welldataviewer.dataset;
 
+import app.project.welldataviewer.curve.CrossPlotDTO;
+import app.project.welldataviewer.curve.CurveService;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -10,9 +13,11 @@ import java.util.List;
 public class DatasetController {
 
     private final DatasetService datasetService;
+    private final CurveService curveService;
 
-    DatasetController(DatasetService datasetService) {
+    DatasetController(DatasetService datasetService, CurveService curveService) {
         this.datasetService = datasetService;
+        this.curveService = curveService;
     }
 
     @DeleteMapping("/datasets/{id}")
@@ -20,6 +25,7 @@ public class DatasetController {
     void deleteDataset(@PathVariable Long id) {
         datasetService.delete(id);
     }
+
     @GetMapping("/wells/{wellId}/datasets")
     List<DatasetSummaryDTO> getDatasets(@PathVariable Long wellId) {
         return datasetService.findByWell(wellId);
@@ -30,4 +36,8 @@ public class DatasetController {
         return datasetService.findCurves(id);
     }
 
+    @GetMapping("/datasets/{datasetId}/crossplot")
+    ResponseEntity<CrossPlotDTO> getCurvesForCrossPlot(@PathVariable Long datasetId, @RequestParam Long xCurveId, @RequestParam Long yCurveId) {
+        return ResponseEntity.ok(curveService.matchCurvesForCrossPlot(xCurveId, yCurveId, datasetId));
+    }
 }

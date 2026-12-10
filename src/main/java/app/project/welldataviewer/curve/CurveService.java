@@ -3,7 +3,6 @@ package app.project.welldataviewer.curve;
 
 import app.project.welldataviewer.exception.ResourceNotFoundException;
 import app.project.welldataviewer.importer.ParsedLogMapper;
-import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -62,7 +61,7 @@ public class CurveService {
             Double depth = depths.get(i);
             Double x = xValues.get(i);
             Double y = yValues.get(i);
-
+            // using isMissing() to check for null values
             if (isMissing(depth, nullValue) || isMissing(x, nullValue) || isMissing(y, nullValue)) {
                 continue;
             }else{
