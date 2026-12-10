@@ -117,6 +117,56 @@ async function toggleDataset(well, dataset) {
     render();
 }
 
+async function deleteWell(well, button) {
+    if (!confirm(`Delete "${well.name}" and all its datasets and curves?`)) return;
+    if (!await requestDeletion(`/api/${well.id}`, well.name, button)) return;
+
+    for (const dataset of datasetsByWell[well.id] ?? []) {
+        clearDataset(dataset.id);
+    }
+    delete datasetsByWell[well.id];
+    delete zonesByWell[well.id];
+    openWellIds.delete(well.id);
+    wells = wells.filter(candidate => candidate.id !== well.id);
+    if (selectedWellId === well.id) selectedWellId = null;
+    render();
+}
+
+async function deleteDataset(well, dataset, button) {
+    if (!confirm(`Delete "${dataset.name}" and all its curves?`)) return;
+    if (!await requestDeletion(`/api/datasets/${dataset.id}`, dataset.name, button)) return;
+
+    const datasets = datasetsByWell[well.id];
+    if (datasets) {
+        datasetsByWell[well.id] = datasets.filter(candidate => candidate.id !== dataset.id);
+    }
+    clearDataset(dataset.id);
+    render();
+}
+
+async function requestDeletion(url, name, button) {
+    button.disabled = true;
+    try {
+        const response = await fetch(url, { method: "DELETE" });
+        if (!response.ok) throw new Error(`Delete returned ${response.status}`);
+        return true;
+    } catch {
+        button.disabled = false;
+        alert(`Could not delete ${name}.`);
+        return false;
+    }
+}
+
+function clearDataset(datasetId) {
+    openDatasetIds.delete(datasetId);
+    delete curvesByDataset[datasetId];
+    delete visibleCurveIds[datasetId];
+    if (selectedDatasetId === datasetId) {
+        selectedDatasetId = null;
+        selectedTitle = null;
+    }
+}
+
 // ---------- Import ----------
 
 async function importFile() {
@@ -170,7 +220,7 @@ function renderTree() {
         const isOpen = openWellIds.has(well.id);
         const wellButton = folderButton(well.name, isOpen, "well", () => toggleWell(well));
         if (well.id === selectedWellId) wellButton.classList.add("selected");
-        item.append(wellButton);
+        item.append(folderRow(wellButton, `Delete well ${well.name}`, button => deleteWell(well, button)));
         if (isOpen) item.append(createDatasetList(well));
         tree.append(item);
     }
@@ -187,7 +237,8 @@ function createDatasetList(well) {
         const isOpen = openDatasetIds.has(dataset.id);
         const button = folderButton(dataset.name, isOpen, "dataset", () => toggleDataset(well, dataset));
         if (dataset.id === selectedDatasetId) button.classList.add("selected");
-        item.append(button);
+        item.append(folderRow(button, `Delete dataset ${dataset.name}`, deleteButton =>
+            deleteDataset(well, dataset, deleteButton)));
         if (isOpen) item.append(createCurveList(dataset.id));
         list.append(item);
     }
@@ -220,6 +271,19 @@ function createCurveList(datasetId) {
         box.append(label);
     }
     return box;
+}
+
+function folderRow(folderButton, deleteLabel, onDelete) {
+    const row = document.createElement("div");
+    row.className = "folder-row";
+
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.textContent = "Delete";
+    deleteButton.setAttribute("aria-label", deleteLabel);
+    deleteButton.onclick = () => onDelete(deleteButton);
+    row.append(folderButton, deleteButton);
+    return row;
 }
 
 function folderButton(text, isOpen, className, onClick) {

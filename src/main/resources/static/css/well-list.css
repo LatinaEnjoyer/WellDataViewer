@@ -47,9 +47,16 @@ ul {
     padding: 0;
 }
 
+.folder-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
 .well, .dataset {
-    display: block;
-    width: 100%;
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
     margin-bottom: 2px;
     text-align: left;
     border: none;
