@@ -322,6 +322,21 @@ function wellIdOfDataset(datasetId) {
     return wells.find(well => datasetsByWell[well.id]?.some(dataset => dataset.id === datasetId))?.id;
 }
 
+// Plotly settings that always show the download button and give the PNG a readable name
+function downloadOptions(...nameParts) {
+    return {
+        displayModeBar: true,
+        displaylogo: false,
+        toImageButtonOptions: {format: "png", filename: fileName(...nameParts), scale: 2}
+    };
+}
+// Turns e.g. "Test / RRS-SYN-0001 (1)" and "log-plot" into "Test-RRS-SYN-0001-1_log-plot"
+function fileName(...parts) {
+    return parts
+        .map(part => part.replace(/[^\p{L}\p{N}_-]+/gu, "-").replace(/^-+|-+$/g, ""))
+        .join("_");
+}
+
 function renderPlot() {
     wellTitle.textContent = selectedTitle ?? "No dataset selected";
     const data = curvesByDataset[selectedDatasetId];
@@ -393,7 +408,8 @@ function renderPlot() {
         font: { size: 11, color: "#e6e9ef" }
     }));
 
-    Plotly.react(plot, traces, layout, { scrollZoom: true, responsive: true });
+    Plotly.react(plot, traces, layout, {
+        scrollZoom: true, responsive: true, ...downloadOptions(selectedTitle, "log-plot" )});
 }
 // ---------- Histogram ----------
 
@@ -437,7 +453,8 @@ function renderHistogram(){
         xaxis: { title: { text: `${curve.mnemonic} (${curve.unit ?? ""})` }, gridcolor: "#2a303b" },
         yaxis: { title: { text: "Count" }, gridcolor: "#2a303b" }
     };
-    Plotly.react(histogramPlot,  [trace], layout, { responsive: true, displaylogo: false });
+    Plotly.react(histogramPlot,  [trace], layout, {
+        responsive: true, ...downloadOptions(selectedTitle, curve.mnemonic, "histogram")});
 
 
     // Rebuilds the dropdown only when another dataset is shown, so the user's choice is kept
