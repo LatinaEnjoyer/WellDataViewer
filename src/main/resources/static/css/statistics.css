@@ -1,0 +1,28 @@
+#statistics {
+    width: 220px;
+    padding: 12px;
+    border: 1px solid #2a303b;
+    border-radius: 8px;
+    background: #161a21;
+}
+
+#statistics h3 {
+    margin: 0 0 8px;
+    font-size: 14px;
+}
+
+#statistics table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#statistics th,
+#statistics td {
+    padding: 5px 0;
+    border-bottom: 1px solid #2a303b;
+    text-align: right;
+}
+
+#statistics td:first-child {
+    text-align: left;
+}
