@@ -3,6 +3,11 @@ package app.project.welldataviewer.statistics;
 import app.project.welldataviewer.curve.Curve;
 import app.project.welldataviewer.curve.CurveRepository;
 import app.project.welldataviewer.exception.ResourceNotFoundException;
+
+
+import app.project.welldataviewer.curve.Curve;
+import app.project.welldataviewer.curve.CurveRepository;
+import app.project.welldataviewer.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -36,7 +41,7 @@ public class StatisticsService {
 
         // Nothing to calculate
         if (numbers.isEmpty()) {
-            return new StatisticsDto(0, null, null, null, null, null);
+            return new StatisticsDto(0, null, null, null, null, null, null, null);
         }
 
         Collections.sort(numbers);
@@ -70,6 +75,22 @@ public class StatisticsService {
             standardDeviation = Math.sqrt(sumOfSquares / (count - 1));
         }
 
-        return new StatisticsDto(count, min, max, mean, median, standardDeviation);
+        double p10 = percentile(numbers, 10);
+        double p90 = percentile(numbers, 90);
+
+        return new StatisticsDto(count, min, max, mean, median, standardDeviation, p10, p90);
+    }
+
+    // Finds the value that the given percent of the numbers are below.
+    // The list must be sorted. If the spot is between two numbers, it takes the value in between.
+    private double percentile(List<Double> sorted, double percent) {
+        double position = percent / 100 * (sorted.size() - 1);
+        int lower = (int) position;
+        double fraction = position - lower;
+
+        if (lower + 1 >= sorted.size()) {
+            return sorted.get(lower);
+        }
+        return sorted.get(lower) + fraction * (sorted.get(lower + 1) - sorted.get(lower));
     }
 }

@@ -6,6 +6,8 @@ public record StatisticsDto(
         Double max,
         Double mean,
         Double median,
-        Double standardDeviation
+        Double standardDeviation,
+        Double p10,
+        Double p90
 ) {
 }

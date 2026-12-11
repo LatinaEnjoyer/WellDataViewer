@@ -1,28 +1,53 @@
-#statistics {
-    width: 220px;
-    padding: 12px;
+/* US-12: statistics box next to the histogram, same style as well-list.css */
+
+.histogram-row {
+    flex: 1;
+    display: flex;
+    gap: 16px;
+    min-height: 0;
+}
+
+#histogram {
+    flex: 1;
+    min-width: 0;
+}
+
+#histogram-statistics {
+    flex: none;
+    width: 200px;
+    align-self: flex-start;
+    padding: 10px 14px;
     border: 1px solid #2a303b;
-    border-radius: 8px;
+    border-radius: 10px;
     background: #161a21;
 }
 
-#statistics h3 {
-    margin: 0 0 8px;
-    font-size: 14px;
+#histogram-statistics h3 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #e6e8ec;
 }
 
-#statistics table {
+#histogram-statistics table {
     width: 100%;
     border-collapse: collapse;
+    font-size: 13px;
 }
 
-#statistics th,
-#statistics td {
-    padding: 5px 0;
+#histogram-statistics td {
+    padding: 6px 0;
     border-bottom: 1px solid #2a303b;
     text-align: right;
+    color: #e6e8ec;
+    font-variant-numeric: tabular-nums;
 }
 
-#statistics td:first-child {
+#histogram-statistics tr:last-child td {
+    border-bottom: none;
+}
+
+#histogram-statistics td:first-child {
     text-align: left;
+    color: #8b93a1;
 }
