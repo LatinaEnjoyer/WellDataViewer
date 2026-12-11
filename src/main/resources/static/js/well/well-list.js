@@ -188,14 +188,21 @@ async function importFile() {
     const file = importInput.files[0];
     importInput.value = "";
     const well = wells.find(candidate => candidate.id === selectedWellId);
-    if (!file || !well) return;
+    if (!file) return;
+
+    // CSV files need a chosen depth column, so they are imported on their own page with a preview
+    if (file.name.toLowerCase().endsWith(".csv")) {
+        window.location.href = well ? `csv-upload.html?wellId=${well.id}` : "csv-upload.html";
+        return;
+    }
+    if (!well) return;
 
     const form = new FormData();
     form.append("file", file);
     form.append("type", "LOG");
     const response = await fetch(`/api/wells/${well.id}/datasets`, { method: "POST", body: form });
     if (!response.ok) {
-        alert(`Could not import ${file.name} into ${well.name}.`);
+        alert(`Could not import ${file.name} into ${well.name}.\n${await errorDetail(response)}`);
         return;
     }
     const result = await response.json();
@@ -208,6 +215,16 @@ async function importFile() {
     await loadDatasets(well.id);
     const dataset = datasetsByWell[well.id].find(candidate => candidate.id === result.datasetId);
     await toggleDataset(well, dataset);
+}
+
+// The server's error message, e.g. "line 42: ...", or an empty text if there is none
+async function errorDetail(response) {
+    try {
+        const problem = await response.json();
+        return problem.detail ?? "";
+    } catch {
+        return "";
+    }
 }
 
 // ---------- Page ----------
