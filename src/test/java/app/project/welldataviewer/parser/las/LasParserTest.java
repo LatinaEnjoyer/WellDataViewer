@@ -101,5 +101,15 @@ public class LasParserTest {
                     """)));
         assertTrue(ex.getMessage().contains("VERS"));
     }
+    @Test
+    void brokenDataValueThrowsExceptionWithLineNumber() {
+        // broken-data-line.las is a valid LAS 2.0 header, but line 20 has "9O.1000" (letter O, not zero)
+        LasParseException ex = assertThrows(LasParseException.class,
+                () -> parseFile("broken-data-line.las"));
+
+        assertEquals(20, ex.getLineNumber());
+        assertTrue(ex.getMessage().startsWith("line 20:"), ex.getMessage());
+        assertTrue(ex.getMessage().contains("9O.1000"), ex.getMessage());
+    }
 
 }

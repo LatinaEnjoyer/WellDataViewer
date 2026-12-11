@@ -4,23 +4,49 @@ const message = document.getElementById("message");
 const plot = document.getElementById("plot");
 const importInput = document.getElementById("import-input");
 const importButton = document.getElementById("import-button");
+const overlayButton = document.getElementById("overlay-button");
+const curveHeader = document.getElementById("curve-header");
 
 let selectedWellId = null;
 let wells = [];                     // GET /api/wells -> [{ id, name }]
 const datasetsByWell = {};          // well id -> datasets, loaded when the well is opened
-const curvesByDataset = {};         // dataset id -> { depths, depthUnit, nullValue, curves }, loaded when the dataset is opened
+const curvesByDataset = {};// dataset id -> { depths, depthUnit, nullValue, curves }, loaded when the dataset is opened
+const zonesByWell = {}; // well id -> zones, loaded when a dataset of the well is opened
 const openWellIds = new Set();
 const openDatasetIds = new Set();
 const visibleCurveIds = {};         // dataset id -> Set of ticked curve ids
 let selectedDatasetId = null;
 let selectedTitle = null;
+let view = "log";
+let overlay = false;
 // ?well=<name> in the URL opens that well (used after creating a new well)
 const wellNameFromUrl = new URLSearchParams(location.search).get("well");
 importButton.onclick = () => importInput.click();
 document.getElementById("new-well-button").onclick = () => location.href = "/create-well.html";
 importInput.onchange = importFile;
+window.onresize = renderPlot;
+overlayButton.onclick = () => {
+    overlay = !overlay;
+    overlayButton.textContent = overlay ? "Separate tracks" :
+        "Overlay curves";
+    renderPlot();
+};
+const viewTabs = document.querySelectorAll(".view-tab");
+for (const tab of viewTabs) {
+    tab.onclick = () => {
+        view = tab.dataset.view;
+        for (const other of viewTabs) {
+            other.setAttribute("aria-pressed", String(other === tab));
+        }
+        overlayButton.hidden = view !== "log";
+        pickers.hidden = view !== "crossplot";
+        plot.hidden = view === "histogram";
+        render();
+    };
+}
 
 loadWells();
+
 
 // ---------- Server ----------
 
@@ -56,6 +82,14 @@ async function loadCurves(datasetId) {
     curvesByDataset[datasetId] = data;
     visibleCurveIds[datasetId] = new Set(data.curves.slice(0, 3).map(curve => curve.id));
 }
+async function loadZones(wellId){
+    if (zonesByWell[wellId]) return;
+    try{
+        zonesByWell[wellId] = await getJson(`/api/wells/${wellId}/zones`);
+    } catch {
+        zonesByWell[wellId]=[];// the curves can still be shown without zones
+    }
+}
 
 
 // ---------- Folders ----------
@@ -90,12 +124,62 @@ async function toggleDataset(well, dataset) {
     selectedTitle = `${well.name} / ${dataset.name}`;
     render();                               // shows "Loading…" until the curves arrive
     try {
-        await loadCurves(dataset.id);
+        await Promise.all([loadCurves(dataset.id), loadZones(well.id)]);
     } catch {
         openDatasetIds.delete(dataset.id);
         alert(`Could not load the curves for ${dataset.name}.`);
     }
     render();
+}
+
+async function deleteWell(well, button) {
+    if (!confirm(`Delete "${well.name}" and all its datasets and curves?`)) return;
+    if (!await requestDeletion(`/api/${well.id}`, well.name, button)) return;
+
+    for (const dataset of datasetsByWell[well.id] ?? []) {
+        clearDataset(dataset.id);
+    }
+    delete datasetsByWell[well.id];
+    delete zonesByWell[well.id];
+    openWellIds.delete(well.id);
+    wells = wells.filter(candidate => candidate.id !== well.id);
+    if (selectedWellId === well.id) selectedWellId = null;
+    render();
+}
+
+async function deleteDataset(well, dataset, button) {
+    if (!confirm(`Delete "${dataset.name}" and all its curves?`)) return;
+    if (!await requestDeletion(`/api/datasets/${dataset.id}`, dataset.name, button)) return;
+
+    const datasets = datasetsByWell[well.id];
+    if (datasets) {
+        datasetsByWell[well.id] = datasets.filter(candidate => candidate.id !== dataset.id);
+    }
+    clearDataset(dataset.id);
+    render();
+}
+
+async function requestDeletion(url, name, button) {
+    button.disabled = true;
+    try {
+        const response = await fetch(url, { method: "DELETE" });
+        if (!response.ok) throw new Error(`Delete returned ${response.status}`);
+        return true;
+    } catch {
+        button.disabled = false;
+        alert(`Could not delete ${name}.`);
+        return false;
+    }
+}
+
+function clearDataset(datasetId) {
+    openDatasetIds.delete(datasetId);
+    delete curvesByDataset[datasetId];
+    delete visibleCurveIds[datasetId];
+    if (selectedDatasetId === datasetId) {
+        selectedDatasetId = null;
+        selectedTitle = null;
+    }
 }
 
 // ---------- Import ----------
@@ -104,14 +188,21 @@ async function importFile() {
     const file = importInput.files[0];
     importInput.value = "";
     const well = wells.find(candidate => candidate.id === selectedWellId);
-    if (!file || !well) return;
+    if (!file) return;
+
+    // CSV files need a chosen depth column, so they are imported on their own page with a preview
+    if (file.name.toLowerCase().endsWith(".csv")) {
+        window.location.href = well ? `csv-upload.html?wellId=${well.id}` : "csv-upload.html";
+        return;
+    }
+    if (!well) return;
 
     const form = new FormData();
     form.append("file", file);
     form.append("type", "LOG");
     const response = await fetch(`/api/wells/${well.id}/datasets`, { method: "POST", body: form });
     if (!response.ok) {
-        alert(`Could not import ${file.name} into ${well.name}.`);
+        alert(`Could not import ${file.name} into ${well.name}.\n${await errorDetail(response)}`);
         return;
     }
     const result = await response.json();
@@ -126,12 +217,24 @@ async function importFile() {
     await toggleDataset(well, dataset);
 }
 
+// The server's error message, e.g. "line 42: ...", or an empty text if there is none
+async function errorDetail(response) {
+    try {
+        const problem = await response.json();
+        return problem.detail ?? "";
+    } catch {
+        return "";
+    }
+}
+
 // ---------- Page ----------
 
 function render() {
     renderTree();
     renderImportButton();
     renderPlot();
+    renderHistogram();
+
 }
 function renderImportButton() {
     const well = wells.find(candidate => candidate.id === selectedWellId);
@@ -151,7 +254,7 @@ function renderTree() {
         const isOpen = openWellIds.has(well.id);
         const wellButton = folderButton(well.name, isOpen, "well", () => toggleWell(well));
         if (well.id === selectedWellId) wellButton.classList.add("selected");
-        item.append(wellButton);
+        item.append(folderRow(wellButton, `Delete well ${well.name}`, button => deleteWell(well, button)));
         if (isOpen) item.append(createDatasetList(well));
         tree.append(item);
     }
@@ -168,7 +271,8 @@ function createDatasetList(well) {
         const isOpen = openDatasetIds.has(dataset.id);
         const button = folderButton(dataset.name, isOpen, "dataset", () => toggleDataset(well, dataset));
         if (dataset.id === selectedDatasetId) button.classList.add("selected");
-        item.append(button);
+        item.append(folderRow(button, `Delete dataset ${dataset.name}`, deleteButton =>
+            deleteDataset(well, dataset, deleteButton)));
         if (isOpen) item.append(createCurveList(dataset.id));
         list.append(item);
     }
@@ -203,6 +307,21 @@ function createCurveList(datasetId) {
     return box;
 }
 
+function folderRow(folderButton, deleteLabel, onDelete) {
+    const row = document.createElement("div");
+    row.className = "folder-row";
+
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.textContent = "✕";
+    deleteButton.className = "delete-button";
+    deleteButton.title = deleteLabel;
+    deleteButton.setAttribute("aria-label", deleteLabel);
+    deleteButton.onclick = () => onDelete(deleteButton);
+    row.append(folderButton, deleteButton);
+    return row;
+}
+
 function folderButton(text, isOpen, className, onClick) {
     const button = document.createElement("button");
     button.className = className;
@@ -217,14 +336,56 @@ function hint(text) {
     paragraph.textContent = text;
     return paragraph;
 }
+function headerRow(curve,[min,max],color){
+    const row = document.createElement("div");
+    row.className = "curve-row";
+    row.style.borderBottomColor = color;
+    const text = value => Object.assign(document.createElement("span"), {textContent: value});
+    row.append(text(+min.toPrecision(3)),text(`${curve.mnemonic} ${curve.unit ?? ""}`), text(+max.toPrecision(3)));
+    return row;
+}
+
+function wellIdOfDataset(datasetId) {
+    return wells.find(well => datasetsByWell[well.id]?.some(dataset => dataset.id === datasetId))?.id;
+}
+
+// Plotly settings that always show the download button and give the PNG a readable name
+function downloadOptions(...nameParts) {
+    return {
+        displayModeBar: true,
+        displaylogo: false,
+        toImageButtonOptions: {format: "png", filename: fileName(...nameParts), scale: 2}
+    };
+}
+// Turns e.g. "Test / RRS-SYN-0001 (1)" and "log-plot" into "Test-RRS-SYN-0001-1_log-plot"
+function fileName(...parts) {
+    return parts
+        .map(part => part.replace(/[^\p{L}\p{N}_-]+/gu, "-").replace(/^-+|-+$/g, ""))
+        .join("_");
+}
 
 function renderPlot() {
+    if (view === "crossplot") { renderCrossPlot(); return;}
+    if (view === "histogram") {
+        wellTitle.textContent = selectedTitle ?? "No dataset selected";
+        curveHeader.replaceChildren();
+        Plotly.purge(plot);
+        if (selectedDatasetId === null) {
+            message.textContent = "Open a well and pick a dataset.";
+            message.hidden = false;
+        } else {
+            message.hidden = true;
+        }
+        return;
+    }
+
     wellTitle.textContent = selectedTitle ?? "No dataset selected";
     const data = curvesByDataset[selectedDatasetId];
     const curves = data ? data.curves.filter(curve => visibleCurveIds[selectedDatasetId].has(curve.id)) : [];
 
     if (curves.length === 0) {
         Plotly.purge(plot);
+        curveHeader.replaceChildren();
         message.hidden = false;
         if (selectedDatasetId === null) message.textContent = "Open a well and pick a dataset.";
         else if (!data) message.textContent = "Loading curves…";
@@ -235,29 +396,59 @@ function renderPlot() {
 
     const clean = values => values.map(value => value === data.nullValue ? null : value);
 
-    // One track per curve, side by side, sharing the depth axis
+    const colors = ["#4cc9f0", "#f72585", "#ffd166", "#06d6a0", "#b388ff"];
+    const trackCount = overlay ? 1 : curves.length;
+    const trackPx = Math.min(500, (plot.clientWidth - 70) / trackCount);
     const trackWidth = 1 / curves.length;
+    //extra x axis in overlay mode
     const layout = {
         paper_bgcolor: "#0f1115",
         plot_bgcolor: "#161a21",
         font: { color: "#8b93a1" },
         showlegend: false,
         dragmode: "pan",
-        margin: { l: 60, r: 10, t: 50, b: 10 },
+        modebar: { bgcolor: "transparent", color: "#8b93a1", activecolor: "#e6e8eb" },
+        margin: { l: 60, r: 10, t: overlay ? 10 : 50, b: 40 },
+        width: 70 + trackCount * trackPx,
         yaxis: { autorange: "reversed", title: { text: `Depth (${data.depthUnit ?? "m"})` }, gridcolor: "#2a303b" }
     };
-
+    curveHeader.replaceChildren();
+    curveHeader.style.width = `${trackPx}px`;
     const traces = curves.map((curve, index) => {
         const axis = index === 0 ? "" : index + 1;
-        layout[`xaxis${axis}`] = {
-            domain: [index * trackWidth + 0.01, (index + 1) * trackWidth - 0.01],
-            side: "top",
-            title: { text: `${curve.mnemonic} (${curve.unit ?? ""})` },
-            gridcolor: "#2a303b",
-            fixedrange: true
-        };
-        return { x: clean(curve.values), y: data.depths, xaxis: `x${axis}`, mode: "lines", name: curve.mnemonic };
+        const color = colors[index % colors.length];
+        const x = clean(curve.values);
+        if (overlay) {
+            const numbers = x.filter(value => value !== null);
+            const range = [numbers.reduce((a, b) => Math.min(a, b), Infinity), numbers.reduce((a, b) => Math.max(a, b), -Infinity)];
+            curveHeader.append(headerRow(curve, range, color));
+            layout[`xaxis${axis}`] = { range, showticklabels: false, showgrid: index === 0, gridcolor: "#2a303b",
+                fixedrange: true, ...(index > 0 && { overlaying: "x" }) };
+        } else {
+            layout[`xaxis${axis}`] = { title: { text: `${curve.mnemonic} (${curve.unit ?? ""})` }, side: "top",
+                domain: [index * trackWidth + 0.01, (index + 1) * trackWidth - 0.01], gridcolor: "#2a303b", fixedrange: true };
+        }
+        return { x, y: data.depths, xaxis: `x${axis}`, mode: "lines", name: curve.mnemonic, line: { color } };
     });
 
-    Plotly.react(plot, traces, layout, { scrollZoom: true, responsive: true });
+    const zones = zonesByWell[wellIdOfDataset(selectedDatasetId)] ?? [];
+    layout.shapes = zones.map(zone => ({
+        type: "rect",
+            xref: "paper", x0: 0, x1: 1,
+            yref: "y", y0: zone.topDepth, y1: zone.bottomDepth,
+            fillcolor: zone.color,
+            opacity: 0.25,
+            line: { width: 0 },
+        layer: "below"
+    }));
+    layout.annotations = zones.map(zone => ({
+        xref: "paper", x: 0, xanchor: "left",
+        yref: "y", y: zone.topDepth, yanchor: "top",
+        text: zone.name,
+        showarrow: false,
+        font: { size: 11, color: "#e6e9ef" }
+    }));
+
+    Plotly.react(plot, traces, layout, {
+        scrollZoom: true, responsive: true, ...downloadOptions(selectedTitle, "log-plot" )});
 }
