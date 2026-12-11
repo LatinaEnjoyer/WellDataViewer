@@ -32,6 +32,13 @@ async function loadWells() {
     if (wells.length === 0) {
         showMessage("No wells exist yet. Create a well first.", true);
         fileInput.disabled = true;
+        return;
+    }
+
+    // The overview page sends the selected well as ?wellId=3, so it is chosen already
+    const requestedWellId = new URLSearchParams(window.location.search).get("wellId");
+    if (wells.some(well => String(well.id) === requestedWellId)) {
+        wellSelect.value = requestedWellId;
     }
 }
 

@@ -18,7 +18,7 @@
     <div class="header-actions">
         <button id="new-well-button">+ New well</button>
         <button id="import-button">Import file</button>
-        <input id="import-input" type="file" accept=".las" hidden>
+        <input id="import-input" type="file" accept=".las,.csv" hidden>
         <button id="overlay-button">Overlay curves</button>
     </div>
 </header>
@@ -31,7 +31,7 @@
 <main>
     <div id="crossplot-pickers"></div>
     <h1 id="well-title">No well selected</h1>
-    <p id="message">Select a well or import a LAS file.</p>
+    <p id="message">Select a well or import a LAS or CSV file.</p>
     <div id="curve-header"></div>
     <div id="plot"></div>
 
