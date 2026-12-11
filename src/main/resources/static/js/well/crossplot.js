@@ -1,18 +1,8 @@
-const crossplotButton = document.getElementById("crossplot-button");
 const pickers = document.getElementById("crossplot-pickers");
 
-let crossplot = false;
 let xCurveId = null;
 let yCurveId = null;
 
-crossplotButton.onclick = () => {
-    crossplot = !crossplot;
-    pickers.hidden = !crossplot;
-    overlayButton.hidden = crossplot;
-    crossplotButton.textContent = crossplot ? "Logplot" :
-        "Crossplot";
-    renderPlot();
-};
 
 function renderCurvePickers(){
     pickers.replaceChildren();

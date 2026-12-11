@@ -10,15 +10,17 @@ body {
 
 header {
     grid-column: 1 / -1;
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    gap: 8px;
     padding: 10px 16px;
     border-bottom: 1px solid #2a303b;
 }
 
-header strong {
-    margin-right: auto;
+.header-actions {
+    display: flex;
+    gap: 8px;
+    justify-self: end;
 }
 
 button {
@@ -149,15 +151,21 @@ button:disabled {
     border-color: #4cc9f0;
     outline: none;
 }
+#crossplot-pickers:empty {
+    display: none;
+}
 
 #crossplot-pickers option {
     background: #1d222b;
     color: #e6e8ec;
 }
 #histogram-panel {
-    margin-top: 12px;
     padding-top: 8px;
-    border-top: 1px solid #2a303b;
+}
+#histogram-panel:not([hidden]) {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
 }
 .histogram-controls {
     display: flex;
@@ -173,4 +181,56 @@ button:disabled {
     color: inherit;
 }
 .histogram-controls input { width: 70px; }
-#histogram { height: 260px; }
+
+#histogram {
+    flex: 1;
+}
+.view-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid #2a303b;
+    border-radius: 10px;
+    background: #161a21;
+}
+
+.view-tab {
+    padding: 6px 18px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    color: #8b93a1;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    transition: color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+
+.view-tab:hover {
+    color: #e6e8ec;
+}
+
+.view-tab[aria-pressed="true"] {
+    background: #1d222b;
+    color: #e6e8ec;
+}
+.delete-button {
+    flex: none;
+    padding: 2px 6px;
+    border: 1px solid #2a303b;
+    background: none;
+    color: #8b93a1;
+    font-size: 12px;
+    opacity: 0;
+    border-radius: 4px;
+}
+
+.folder-row:hover .delete-button,
+.delete-button:focus-visible {
+    opacity: 1;
+}
+
+.delete-button:hover {
+    color: #f72585;
+    border-color: #f72585;
+}
