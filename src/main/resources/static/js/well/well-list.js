@@ -230,6 +230,7 @@ async function errorDetail(response) {
 // ---------- Page ----------
 
 function render() {
+    renderDepthFilter();
     renderTree();
     renderImportButton();
     renderPlot();
@@ -380,7 +381,7 @@ function renderPlot() {
     }
 
     wellTitle.textContent = selectedTitle ?? "No dataset selected";
-    const data = curvesByDataset[selectedDatasetId];
+    const data = plotData();
     const curves = data ? data.curves.filter(curve => visibleCurveIds[selectedDatasetId].has(curve.id)) : [];
 
     if (curves.length === 0) {
