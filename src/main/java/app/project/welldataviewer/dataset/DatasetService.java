@@ -63,6 +63,14 @@ public class DatasetService {
                 .toList();
     }
 
+    // Turns from/to or zoneId into a DepthRange for the given dataset, e.g. for the crossplot
+    @Transactional(readOnly = true)
+    public DepthRange resolveRange(Long datasetId, Double from, Double to, Long zoneId) {
+        Dataset dataset = datasetRepository.findById(datasetId)
+                .orElseThrow(() -> new ResourceNotFoundException("Dataset with id " + datasetId + " not found"));
+        return depthRangeResolver.resolve(dataset, from, to, zoneId);
+    }
+
     // from/to or zoneId limit the result to a depth interval. Without them, all depths are returned.
     @Transactional(readOnly = true)
     public DatasetCurvesDTO findCurves(Long datasetId, Double from, Double to, Long zoneId) {

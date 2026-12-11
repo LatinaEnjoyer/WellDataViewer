@@ -1,6 +1,7 @@
 package app.project.welldataviewer.curve;
 
 
+import app.project.welldataviewer.dataset.DepthRange;
 import app.project.welldataviewer.exception.ResourceNotFoundException;
 import app.project.welldataviewer.importer.ParsedLogMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,6 +44,12 @@ public class CurveService {
 
     @Transactional(readOnly = true)
     public CrossPlotDTO matchCurvesForCrossPlot(Long xCurveId, Long yCurveId, Long datasetId){
+        return matchCurvesForCrossPlot(xCurveId, yCurveId, datasetId, new DepthRange(null, null));
+    }
+
+    // Only depths inside the range are used, so the points and the regression follow the depth filter
+    @Transactional(readOnly = true)
+    public CrossPlotDTO matchCurvesForCrossPlot(Long xCurveId, Long yCurveId, Long datasetId, DepthRange range){
         Curve xCurve = curveRepository.findByIdAndDataset_id(xCurveId, datasetId).orElseThrow(() -> new ResourceNotFoundException("Curve " + xCurveId + " not found in dataset "+ datasetId));
         Curve yCurve = curveRepository.findByIdAndDataset_id(yCurveId, datasetId).orElseThrow(() -> new ResourceNotFoundException("Curve " + yCurveId + " not found in dataset "+ datasetId));
         double nullValue = xCurve.getDataset().getNullValue();
@@ -63,6 +70,8 @@ public class CurveService {
             Double y = yValues.get(i);
             // using isMissing() to check for null values
             if (isMissing(depth, nullValue) || isMissing(x, nullValue) || isMissing(y, nullValue)) {
+                continue;
+            }else if (!range.isUnbounded() && !range.contains(depth)) {
                 continue;
             }else{
                 xAxis.add(xValues.get(i));

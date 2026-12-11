@@ -45,8 +45,14 @@ public class DatasetController {
     }
 
     @GetMapping("/datasets/{datasetId}/crossplot")
-    ResponseEntity<CrossPlotDTO> getCurvesForCrossPlot(@PathVariable Long datasetId, @RequestParam Long xCurveId, @RequestParam Long yCurveId) {
-        CrossPlotDTO crossPlot = curveService.matchCurvesForCrossPlot(xCurveId, yCurveId, datasetId);
+    ResponseEntity<CrossPlotDTO> getCurvesForCrossPlot(@PathVariable Long datasetId,
+                                                       @RequestParam Long xCurveId,
+                                                       @RequestParam Long yCurveId,
+                                                       @RequestParam(required = false) Double from,
+                                                       @RequestParam(required = false) Double to,
+                                                       @RequestParam(required = false) Long zoneId) {
+        DepthRange range = datasetService.resolveRange(datasetId, from, to, zoneId);
+        CrossPlotDTO crossPlot = curveService.matchCurvesForCrossPlot(xCurveId, yCurveId, datasetId, range);
         // The points are already cleaned (no null or LAS null value), so the line fits exactly what is plotted
         RegressionDto regression = statisticsService.calculateRegression(crossPlot.xAxis(), crossPlot.yAxis());
         return ResponseEntity.ok(crossPlot.withRegression(regression));
