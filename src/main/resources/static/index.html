@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <title>Well Data Viewer</title>
     <link rel="stylesheet" href="css/well-list.css">
+    <link rel="stylesheet" href="css/statistics.css">
 </head>
 <body>
 <header>
@@ -36,12 +37,28 @@
     <div id="plot"></div>
 
     <section id="histogram-panel" hidden>
-    <div class="histogram-controls">
-        <label>Curve <select id="histogram-curve"></select></label>
-        <label>Bins <input id="histogram-bins" type="number" min="1" max="200" value="20"></label>
-    </div>
-    <div id="histogram"></div>
-</section>
+        <div class="histogram-controls">
+            <label>Curve <select id="histogram-curve"></select></label>
+            <label>Bins <input id="histogram-bins" type="number" min="1" max="200" value="20"></label>
+        </div>
+        <div class="histogram-row">
+            <div id="histogram"></div>
+
+            <div id="histogram-statistics">
+                <h3 id="hist-title">Statistics</h3>
+                <table>
+                    <tr><td>Count</td><td id="hist-count"></td></tr>
+                    <tr><td>Min</td><td id="hist-min"></td></tr>
+                    <tr><td>Max</td><td id="hist-max"></td></tr>
+                    <tr><td>Mean</td><td id="hist-mean"></td></tr>
+                    <tr><td>Median (P50)</td><td id="hist-median"></td></tr>
+                    <tr><td>Std dev</td><td id="hist-std"></td></tr>
+                    <tr><td>P10</td><td id="hist-p10"></td></tr>
+                    <tr><td>P90</td><td id="hist-p90"></td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
 
 </main>
 
