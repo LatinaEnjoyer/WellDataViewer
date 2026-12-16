@@ -73,3 +73,91 @@ chore: add docker compose with MySQL
 ```
 
 Avoid: `update`, `fixed stuff`, `WIP`, `final version 2`.
+
+## Running locally with Docker Compose
+
+### Prerequisites
+
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (includes Docker Compose)
+- Nothing else: Maven and Java run inside the build container.
+
+### 1. Create a `.env` file
+
+Create `.env` in the project root. It is git-ignored, so never commit it.
+
+```
+DB_NAME=welldata
+DB_USER=welldata
+DB_PASSWORD=change-me
+DB_ROOT_PASSWORD=change-me-too
+```
+
+### 2. Build and start the app and the database
+
+```
+docker compose -f compose.full.yaml up --build -d
+```
+
+This starts two containers:
+
+| Container | What it is | Host port |
+| --- | --- | --- |
+| `welldata-db` | MySQL 8.4 | `3307` (so it doesn't clash with a local MySQL on 3306) |
+| `welldata-app` | The Spring Boot app, built from the `Dockerfile` | `8080` |
+
+The app waits until MySQL passes its health check, so the first start can take a minute.
+
+### 3. Open the app
+
+- Web app: http://localhost:8080
+- API check: http://localhost:8080/api/wells
+
+### Useful commands
+
+| Task | Command |
+| --- | --- |
+| Follow the app logs | `docker compose -f compose.full.yaml logs -f app` |
+| Rebuild after code changes | `docker compose -f compose.full.yaml up --build -d` |
+| Stop (keeps the data) | `docker compose -f compose.full.yaml down` |
+| Stop and delete all data | `docker compose -f compose.full.yaml down -v` |
+
+### Running the app from the IDE instead
+
+Start only the database with `docker compose -f compose.full.yaml up -d db`, then run the app from IntelliJ.
+`application.properties` connects to `localhost:3307` and reads the same `.env` file.
+
+## Production on Azure
+
+Each merge to `main` runs the CD workflow (`.github/workflows/cd.yml`). It:
+
+1. builds the image and pushes it to `ghcr.io/latinaenjoyer/welldataviewer`
+2. copies `compose.prod.yaml` to the Azure VM
+3. pulls the new image and restarts it with `docker compose -f compose.prod.yaml up -d`
+4. runs a smoke test against the VM
+
+The production app is public on port 80. The database has no public port and can only be reached inside the Docker network.
+
+### Testing production
+
+Production URL: **http://74.248.124.88**
+
+1. Check that the latest **CD** run on `main` passed in GitHub Actions.
+2. Open http://74.248.124.88 in a browser and check that the start page loads.
+3. Check the API from a terminal:
+
+   ```
+   curl -i http://74.248.124.88/api/wells
+   ```
+
+   You should get `HTTP/1.1 200` and a JSON list of wells.
+4. Try the main flows by hand: create a well, import a LAS/CSV file, then open the log plot and the crossplot.
+
+### Troubleshooting and rollback
+
+On the VM (`~/welldata`):
+
+| Task | Command |
+| --- | --- |
+| See container status | `docker compose -f compose.prod.yaml ps` |
+| Read the app logs | `docker compose -f compose.prod.yaml logs --tail 200 app` |
+| Roll back to an earlier image | `IMAGE_TAG=<old-commit-sha> docker compose -f compose.prod.yaml up -d` |
