@@ -60,7 +60,7 @@ async function renderCrossPlot() {
     message.hidden = true;
     let result;
     try {
-        result = await getJson(`/api/datasets/${selectedDatasetId}/crossplot?xCurveId=${xCurveId}&yCurveId=${yCurveId}`)
+        result = await getJson(`/api/datasets/${selectedDatasetId}/crossplot?xCurveId=${xCurveId}&yCurveId=${yCurveId}${depthFilterQuery("&")}`)
     } catch (e) {
         message.hidden = false;
         message.textContent = "Could not load crossplot.";

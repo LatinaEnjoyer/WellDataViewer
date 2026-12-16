@@ -234,3 +234,26 @@ button:disabled {
     color: #f72585;
     border-color: #f72585;
 }
+/* US-14: zone / depth interval filter */
+.depth-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+.depth-filter[hidden] {
+    display: none;
+}
+.depth-filter select, .depth-filter input {
+    margin-left: 6px;
+    padding: 4px 6px;
+    border: 1px solid #2a303b;
+    border-radius: 6px;
+    background: #1d222b;
+    color: inherit;
+}
+.depth-filter input { width: 80px; }
+.depth-filter input:disabled, .depth-filter select:disabled { opacity: 0.5; }
+#filter-status { font-size: 13px; }
+#filter-status.error { color: #ff6b6b; }

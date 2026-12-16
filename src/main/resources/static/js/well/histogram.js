@@ -13,7 +13,7 @@ function renderHistogram() {
         histogramPanel.hidden = true;
         return;
     }
-    const data = curvesByDataset[selectedDatasetId];
+    const data = plotData();
     if (!data || data.curves.length === 0) {
         histogramPanel.hidden = true;
         Plotly.purge(histogramPlot);
