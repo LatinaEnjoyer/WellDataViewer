@@ -9,6 +9,9 @@ import jakarta.persistence.Id;
 @Entity
 public class Zone {
 
+    // Used when a zone has no color of its own
+    public static final String DEFAULT_COLOR = "#A0A0A0";
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -26,14 +29,23 @@ public class Zone {
     @Column(name = "well_id", nullable = false)
     private Long wellId;
 
+    // Hex color such as #FF8800. Null means the zone uses DEFAULT_COLOR.
+    @Column(length = 7)
+    private String color;
+
     // empty constructor for JPA
     protected Zone() {}
 
     public Zone(String name, double topDepth, double bottomDepth, Long wellId) {
+        this(name, topDepth, bottomDepth, wellId, null);
+    }
+
+    public Zone(String name, double topDepth, double bottomDepth, Long wellId, String color) {
         this.name = name;
         this.topDepth = topDepth;
         this.bottomDepth = bottomDepth;
         this.wellId = wellId;
+        this.color = (color == null || color.isBlank()) ? null : color.trim();
     }
 
     public Long getId() { return id; }
@@ -41,4 +53,5 @@ public class Zone {
     public double getTopDepth() { return topDepth; }
     public double getBottomDepth() { return bottomDepth; }
     public Long getWellId() { return wellId; }
+    public String getColor() { return color != null ? color : DEFAULT_COLOR; }
 }

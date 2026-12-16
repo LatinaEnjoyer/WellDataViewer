@@ -13,9 +13,13 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Pattern;
 
 @Service
 public class ZoneService {
+
+    // #RGB or #RRGGBB, the formats the log plot can draw
+    private static final Pattern HEX_COLOR = Pattern.compile("#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})");
 
     private final ZoneRepository zoneRepository;
     private final WellRepository wellRepository;
@@ -26,15 +30,23 @@ public class ZoneService {
     }
 
     public Zone addZone(Long wellId, String name, double topDepth, double bottomDepth) {
+        return addZone(wellId, name, topDepth, bottomDepth, null);
+    }
+
+    // A null or blank color gives the zone the default color
+    public Zone addZone(Long wellId, String name, double topDepth, double bottomDepth, String color) {
         requireWellExists(wellId);
         if (topDepth >= bottomDepth) {
             throw new IllegalArgumentException(
                     "Top (" + topDepth + ") must be less than bottom (" + bottomDepth + ")");
         }
-        return zoneRepository.save(new Zone(name, topDepth, bottomDepth, wellId));
+        if (!isValidColor(color)) {
+            throw new IllegalArgumentException("'" + color + "' is not a valid color, use the format #RRGGBB");
+        }
+        return zoneRepository.save(new Zone(name, topDepth, bottomDepth, wellId, color));
     }
 
-    // Imports zones from a CSV file with the columns name, top and bottom.
+    // Imports zones from a CSV file with the columns name, top and bottom, and an optional color column.
     // All or nothing: if one line is invalid, none of the zones are saved.
     @Transactional
     public List<Zone> importZonesFromCsv(Long wellId, InputStream csv) throws IOException {
@@ -46,6 +58,8 @@ public class ZoneService {
             throw new CsvParseException(1, "the file contains no zones");
         }
 
+        boolean hasColorColumn = table.headers().stream().anyMatch("color"::equalsIgnoreCase);
+
         List<Zone> zones = new ArrayList<>();
         for (CsvRow row : table.rows()) {
             String name = row.getRequired("name");
@@ -56,7 +70,12 @@ public class ZoneService {
                 throw new CsvParseException(row.getLineNumber(),
                         "top (" + top + ") must be less than bottom (" + bottom + ")");
             }
-            zones.add(new Zone(name, top, bottom, wellId));
+            String color = hasColorColumn ? row.get("color") : null;
+            if (!isValidColor(color)) {
+                throw new CsvParseException(row.getLineNumber(),
+                        "'" + color + "' is not a valid color, use the format #RRGGBB");
+            }
+            zones.add(new Zone(name, top, bottom, wellId, color));
         }
         return zoneRepository.saveAll(zones);
     }
@@ -70,6 +89,11 @@ public class ZoneService {
     @Transactional
     public void deleteZonesForWell(Long wellId) {
         zoneRepository.deleteByWellId(wellId);
+    }
+
+    // An empty color is valid, as the zone then gets the default color
+    private static boolean isValidColor(String color) {
+        return color == null || color.isBlank() || HEX_COLOR.matcher(color.trim()).matches();
     }
 
     private void requireWellExists(Long wellId) {

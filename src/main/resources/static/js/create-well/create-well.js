@@ -39,7 +39,7 @@ async function createWell(event) {
 
         showMessage(`${name} was created.`, false);
         // Back to the list with the new well selected
-        location.href = `/well-list.html?well=${encodeURIComponent(name)}`;
+        location.href = `/?well=${encodeURIComponent(name)}`;
     } catch (error) {
         showMessage("Could not reach the server.", true);
     } finally {

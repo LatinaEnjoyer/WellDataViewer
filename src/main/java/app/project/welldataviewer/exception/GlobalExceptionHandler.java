@@ -64,4 +64,12 @@ public class GlobalExceptionHandler {
         }
         return pd;
     }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    ProblemDetail handleIllegalArgumentException(IllegalArgumentException ex) {
+        ProblemDetail pd = ProblemDetail.forStatus(400);
+        pd.setTitle("Invalid Request");
+        pd.setDetail(ex.getMessage());
+        return pd;
+    }
 }

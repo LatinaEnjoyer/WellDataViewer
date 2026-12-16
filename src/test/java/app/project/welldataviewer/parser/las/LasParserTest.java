@@ -32,9 +32,10 @@ public class LasParserTest {
     }
     @Test
     void parsesWrappedWellData() {
-        ParsedLog log = parseFile("rigs-1_cnlldlngt.las");
+        ParsedLog log = parseFile("rigs-1-wrapped-sample.las");
         int rows = log.values()[0].length;
 
+        assertEquals(2, rows);
         assertEquals(25, log.curves().size());
         assertEquals(25, log.values().length);
         for (double[] curve : log.values()){
@@ -42,6 +43,7 @@ public class LasParserTest {
         }
         //checking first depth value
         assertEquals(459.5, log.values()[0][0], 1e-9);
+        assertEquals(460.0, log.values()[0][1], 1e-9);
     }
     @Test
     void parsesSurveyWellData() {
@@ -98,6 +100,16 @@ public class LasParserTest {
                     ~A
                     """)));
         assertTrue(ex.getMessage().contains("VERS"));
+    }
+    @Test
+    void brokenDataValueThrowsExceptionWithLineNumber() {
+        // broken-data-line.las is a valid LAS 2.0 header, but line 20 has "9O.1000" (letter O, not zero)
+        LasParseException ex = assertThrows(LasParseException.class,
+                () -> parseFile("broken-data-line.las"));
+
+        assertEquals(20, ex.getLineNumber());
+        assertTrue(ex.getMessage().startsWith("line 20:"), ex.getMessage());
+        assertTrue(ex.getMessage().contains("9O.1000"), ex.getMessage());
     }
 
 }
