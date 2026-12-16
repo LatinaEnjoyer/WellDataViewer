@@ -7,6 +7,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class StatisticsServiceTest {
 
@@ -60,5 +61,60 @@ class StatisticsServiceTest {
 
         assertEquals(0, result.count());
         assertNull(result.mean());
+    }
+
+    @Test
+    void calculateRegression_fitsKnownPointsWithResiduals() {
+        RegressionDto result = statisticsService.calculateRegression(
+                List.of(1.0, 2.0, 3.0), List.of(2.0, 1.0, 6.0));
+
+        assertEquals(3, result.count());
+        assertEquals(2.0, result.slope(), 1e-9);
+        assertEquals(-1.0, result.intercept(), 1e-9);
+        assertEquals(4.0 / 7.0, result.rSquared(), 1e-9);
+    }
+
+    @Test
+    void calculateRegression_skipsIncompletePairsAndFitsPerfectLine() {
+        RegressionDto result = statisticsService.calculateRegression(
+                Arrays.asList(1.0, null, 2.0, 99.0, 3.0),
+                Arrays.asList(5.0, 99.0, 3.0, null, 1.0));
+
+        assertEquals(3, result.count());
+        assertEquals(-2.0, result.slope(), 1e-9);
+        assertEquals(7.0, result.intercept(), 1e-9);
+        assertEquals(1.0, result.rSquared(), 1e-9);
+    }
+
+    @Test
+    void calculateRegression_returnsUndefinedFitForOnePair() {
+        RegressionDto result = statisticsService.calculateRegression(List.of(1.0), List.of(2.0));
+
+        assertEquals(new RegressionDto(1, null, null, null), result);
+    }
+
+    @Test
+    void calculateRegression_returnsUndefinedFitForConstantX() {
+        RegressionDto result = statisticsService.calculateRegression(
+                List.of(1.0, 1.0, 1.0), List.of(2.0, 3.0, 4.0));
+
+        assertEquals(new RegressionDto(3, null, null, null), result);
+    }
+
+    @Test
+    void calculateRegression_returnsUndefinedRSquaredForConstantY() {
+        RegressionDto result = statisticsService.calculateRegression(
+                List.of(1.0, 2.0, 3.0), List.of(4.0, 4.0, 4.0));
+
+        assertEquals(3, result.count());
+        assertEquals(0.0, result.slope(), 1e-9);
+        assertEquals(4.0, result.intercept(), 1e-9);
+        assertNull(result.rSquared());
+    }
+
+    @Test
+    void calculateRegression_rejectsListsOfDifferentLengths() {
+        assertThrows(IllegalArgumentException.class, () -> statisticsService.calculateRegression(
+                List.of(1.0, 2.0), List.of(3.0)));
     }
 }
